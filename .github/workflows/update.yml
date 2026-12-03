@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Запазване на старите данни
+        run: cp data/site.json /tmp/old_site.json || true
       - name: Теглене на данните
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
@@ -33,6 +35,11 @@ jobs:
         run: python -u updater/fetch.py
       - name: Изчисляване
         run: python -u updater/build.py
+      - name: Известие за нови Х
+        continue-on-error: true
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python -u updater/notify.py /tmp/old_site.json
       - name: Запис в проекта
         if: always()
         run: |
