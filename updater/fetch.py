@@ -234,7 +234,7 @@ ALIAS = {"intermilan": "internazionalemilano", "inter": "internazionalemilano", 
          "brest": "stadebrestois", "psg": "parissaintgermain", "parissg": "parissaintgermain",
          "manutd": "manchesterunited", "mancity": "manchestercity", "spurs": "tottenhamhotspur",
          "atletico": "atleticomadrid", "athleticbilbao": "athleticclub", "wolves": "wolverhamptonwanderers",
-         "milan": "acmilan", "cologne": "koln", "monchengladbach": "borussiamonchengladbach", "gladbach": "borussiamonchengladbach"}
+         "milan": "acmilan", "lyon": "olympiquelyonnais", "cologne": "koln", "monchengladbach": "borussiamonchengladbach", "gladbach": "borussiamonchengladbach"}
 
 def _j(s):
     j = "".join(norm(s)); return ALIAS.get(j, j)
@@ -244,9 +244,10 @@ def same_team(a, b):
     ja, jb = _j(a), _j(b)
     if not ja or not jb: return False
     if ja == jb: return True
+    if ja in ALIAS.values() or jb in ALIAS.values(): return False   # известни двойки – само точно съвпадение
     ta, tb = norm(a), norm(b)
     small, big = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
-    tokeq = lambda x, y: x == y or (min(len(x), len(y)) >= 4 and (x.startswith(y) or y.startswith(x)))
+    tokeq = lambda x, y: x == y
     if small and all(any(tokeq(x, y) for y in big) for x in small): return True   # „Real Betis“ ⊂ „Real Betis Balompié“
     if len(ta) >= 2 and len(tb) >= 2 and ta[0] == tb[0]:        # Manchester City и Manchester United не са един отбор
         return SequenceMatcher(None, "".join(ta[1:]), "".join(tb[1:])).ratio() >= 0.7
