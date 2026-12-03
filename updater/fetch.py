@@ -288,7 +288,7 @@ def main():
     if key: matches += fetch_fd_org(key, report)
     else: report["football-data.org"] = "ГРЕШКА: липсва FOOTBALL_DATA_KEY"
     matches += fetch_co_uk(report)
-    okey = clean_key(all_tokens, lambda t: get("https://api.the-odds-api.com/v4/sports?apiKey=" + t, tries=1))
+    okey = clean_key(raw_od + " " + raw_fd, lambda t: get("https://api.the-odds-api.com/v4/sports?apiKey=" + t, tries=1))
     oddsf = DATA / "odds.json"; age = 1e9
     if oddsf.exists(): age = (time.time() - oddsf.stat().st_mtime) / 3600
     if okey and age >= float(os.environ.get("ODDS_MIN_AGE_HOURS", "30")):
