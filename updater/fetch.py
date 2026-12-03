@@ -229,11 +229,26 @@ def norm(s):
     s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)).lower().replace("&", " ")
     return [t for t in re.split(r"[^a-z0-9]+", s) if t and t not in STOP and not t.isdigit()]
 
+ALIAS = {"intermilan": "internazionalemilano", "inter": "internazionalemilano", "bayernmunich": "bayernmunchen",
+         "sportinglisbon": "sportingportugal", "sportingcp": "sportingportugal", "rennes": "staderennais",
+         "brest": "stadebrestois", "psg": "parissaintgermain", "parissg": "parissaintgermain",
+         "manutd": "manchesterunited", "mancity": "manchestercity", "spurs": "tottenhamhotspur",
+         "atletico": "atleticomadrid", "athleticbilbao": "athleticclub", "wolves": "wolverhamptonwanderers",
+         "milan": "acmilan", "cologne": "koln", "monchengladbach": "borussiamonchengladbach", "gladbach": "borussiamonchengladbach"}
+
+def _j(s):
+    j = "".join(norm(s)); return ALIAS.get(j, j)
+
 def same_team(a, b):
+    from difflib import SequenceMatcher
+    ja, jb = _j(a), _j(b)
+    if not ja or not jb: return False
+    if ja == jb: return True
     ta, tb = norm(a), norm(b)
-    if not ta or not tb: return False
-    ja, jb = "".join(ta), "".join(tb)
-    return ja == jb or ja in jb or jb in ja or bool(set(ta) & set(tb)) and min(len(ta), len(tb)) == 1
+    if len(ta) >= 2 and len(tb) >= 2 and ta[0] == tb[0]:        # Manchester City и Manchester United не са един отбор
+        return SequenceMatcher(None, "".join(ta[1:]), "".join(tb[1:])).ratio() >= 0.7
+    if min(len(ja), len(jb)) >= 5 and (ja in jb or jb in ja): return True
+    return SequenceMatcher(None, ja, jb).ratio() >= 0.72
 
 def attach_odds(matches, odds):
     """Слага коефициент на предстоящите мачове на football-data.org (±12 часа, същите отбори)."""
