@@ -1,1 +1,1 @@
-# serii-bez-x.
+# serii-bez-x
