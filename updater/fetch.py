@@ -29,20 +29,21 @@ CO_UK_NEW = {"AUT": "Austria Bundesliga", "ARG": "Argentina Liga Profesional", "
              "POL": "Poland Ekstraklasa", "ROU": "Romania Liga 1", "RUS": "Russia Premier League",
              "SWE": "Sweden Allsvenskan", "SWZ": "Switzerland Super League", "USA": "USA MLS"}
 
-def get(url, headers=None, tries=3, timeout=40):
-    last = None
+def get(url, headers=None, tries=2, timeout=20):
+    last = None; t0 = time.time()
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={**UA, **(headers or {})})
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read()
+                data = r.read(); print(f"  {time.time()-t0:5.1f}s ok  {url.split('?')[0]}", flush=True); return data
         except urllib.error.HTTPError as e:
             last = e
             if e.code in (400, 401, 403, 404):   # няма смисъл да се повтаря
                 break
             time.sleep(5 * (i + 1))
         except Exception as e:                    # мрежова грешка
-            last = e; time.sleep(5 * (i + 1))
+            last = e; time.sleep(3)
+    print(f"  {time.time()-t0:5.1f}s ГРЕШКА {url.split('?')[0]}: {last}", flush=True)
     raise RuntimeError(f"{url.split('?')[0]}: {last}")
 
 def to_float(v):
@@ -172,9 +173,18 @@ def fetch_co_uk(report, today=None):
             fixtures.setdefault(r.get("Div"), []).append(r)
     except Exception as e:
         report["fixtures.csv"] = f"ГРЕШКА: {e}"
+    from concurrent.futures import ThreadPoolExecutor
+    pool = ThreadPoolExecutor(max_workers=6)
+    def _get(u):
+        try: return get(u)
+        except Exception as e: return e
+    main_raw = {c: pool.submit(_get, f"https://www.football-data.co.uk/mmz4281/{sc}/{c}.csv") for c in CO_UK_MAIN}
+    new_raw = {c: pool.submit(_get, f"https://www.football-data.co.uk/new/{c}.csv") for c in CO_UK_NEW}
     for code, league in CO_UK_MAIN.items():
         try:
-            rows = parse_co_uk(read_csv(get(f"https://www.football-data.co.uk/mmz4281/{sc}/{code}.csv")), league, "Europe/London")
+            raw = main_raw[code].result()
+            if isinstance(raw, Exception): raise raw
+            rows = parse_co_uk(read_csv(raw), league, "Europe/London")
             fx = parse_co_uk(fixtures.get(code, []), league, "Europe/London", fixture=True)
             have = {(m["home"], m["away"], m["date"][:10]) for m in rows}
             rows += [m for m in fx if (m["home"], m["away"], m["date"][:10]) not in have]
@@ -188,8 +198,9 @@ def fetch_co_uk(report, today=None):
         report["new_league_fixtures.csv"] = f"ГРЕШКА: {e}"
     for code, league in CO_UK_NEW.items():
         try:
-            rows = read_csv(get(f"https://www.football-data.co.uk/new/{code}.csv"))
-            rows = [r for r in rows if r.get("Date")]
+            raw = new_raw[code].result()
+            if isinstance(raw, Exception): raise raw
+            rows = [r for r in read_csv(raw) if r.get("Date")]
             def dkey(r):
                 d = parse_date(r["Date"], "12:00", "UTC"); return d or datetime.min.replace(tzinfo=timezone.utc)
             latest = max(rows, key=dkey).get("Season")           # само текущият сезон
