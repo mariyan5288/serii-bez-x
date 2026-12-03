@@ -230,7 +230,7 @@ def norm(s):
     return [t for t in re.split(r"[^a-z0-9]+", s) if t and t not in STOP and not t.isdigit()]
 
 ALIAS = {"intermilan": "internazionalemilano", "inter": "internazionalemilano", "bayernmunich": "bayernmunchen",
-         "sportinglisbon": "sportingportugal", "sportingcp": "sportingportugal", "rennes": "staderennais",
+         "sportinglisbon": "sportingportugal", "sportingclubeportugal": "sportingportugal", "sportingcp": "sportingportugal", "rennes": "staderennais",
          "brest": "stadebrestois", "psg": "parissaintgermain", "parissg": "parissaintgermain",
          "manutd": "manchesterunited", "mancity": "manchestercity", "spurs": "tottenhamhotspur",
          "atletico": "atleticomadrid", "athleticbilbao": "athleticclub", "wolves": "wolverhamptonwanderers",
