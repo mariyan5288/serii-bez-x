@@ -1,6 +1,6 @@
 {
- "_време": "2026-12-03T20:38:19Z",
- "Premier League": "ОК: 379 мача (football-data.org)",
+ "_време": "2026-12-03T20:43:46Z",
+ "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
  "Bundesliga": "ОК: 306 мача (football-data.org)",
@@ -41,19 +41,5 @@
  "Switzerland Super League": "ОК: 90 мача, 0 предстоящи",
  "USA MLS": "ОК: 528 мача, 3 предстоящи",
  "odds": "от кеш: 147 мача",
- "несвързани_коефициенти": [
-  "Premier League: Tottenham Hotspur - Fulham",
-  "La Liga: Atlético Madrid - Real Betis",
-  "La Liga: Real Betis - Real Racing Club de Santander",
-  "Ligue 1: RC Lens - Le Havre",
-  "Ligue 1: Troyes - Lyon",
-  "Ligue 1: Nice - RC Lens",
-  "Ligue 1: Lyon - Marseille",
-  "Eredivisie: Willem II - Feyenoord",
-  "Eredivisie: Sparta Rotterdam - NEC Nijmegen",
-  "Eredivisie: AZ Alkmaar - PSV Eindhoven",
-  "Eredivisie: PSV Eindhoven - SC Telstar",
-  "Eredivisie: Willem II - ADO Den Haag",
-  "Eredivisie: AZ Alkmaar - NEC Nijmegen"
- ]
+ "несвързани_коефициенти": []
 }
