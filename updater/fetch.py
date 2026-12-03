@@ -171,6 +171,8 @@ def fetch_co_uk(report, today=None):
     try:   # следващия кръг за основните лиги
         for r in read_csv(get("https://www.football-data.co.uk/fixtures.csv")):
             fixtures.setdefault(r.get("Div"), []).append(r)
+        report["fixtures.csv"] = f"редове: {sum(len(v) for v in fixtures.values())}, по Div: " + ", ".join(f"{k}={len(v)}" for k, v in fixtures.items())
+        print("fixtures.csv пример:", next(iter(fixtures.values()), [None])[0], flush=True)
     except Exception as e:
         report["fixtures.csv"] = f"ГРЕШКА: {e}"
     from concurrent.futures import ThreadPoolExecutor
@@ -194,6 +196,8 @@ def fetch_co_uk(report, today=None):
     new_fx = []
     try:
         new_fx = read_csv(get("https://www.football-data.co.uk/new_league_fixtures.csv"))
+        report["new_league_fixtures.csv"] = f"редове: {len(new_fx)}, лиги: " + ", ".join(sorted({(r.get('Country') or '') + '/' + (r.get('League') or '') for r in new_fx})[:40])
+        print("new_league_fixtures.csv пример:", new_fx[:1], flush=True)
     except Exception as e:
         report["new_league_fixtures.csv"] = f"ГРЕШКА: {e}"
     for code, league in CO_UK_NEW.items():
@@ -241,14 +245,26 @@ def attach_odds(matches, odds):
         else: unmatched.append(f'{o["league"]}: {o["home"]} - {o["away"]}')
     return unmatched
 
+def clean_key(raw, validator):
+    """Ключът може да е поставен с интервали/нов ред или заедно с друг. Взима първия, който работи."""
+    toks = [t for t in re.split(r"\s+", raw or "") if t]
+    for t in toks:
+        try:
+            validator(t); return t
+        except Exception as e:
+            print(f"  ключ ({len(t)} знака) не върши работа: {e}", flush=True)
+    return toks[0] if toks else ""
+
 def main():
     report = {"_време": iso(datetime.now(timezone.utc))}; DATA.mkdir(exist_ok=True)
     matches = []
-    key = os.environ.get("FOOTBALL_DATA_KEY", "").strip()
+    raw_fd = os.environ.get("FOOTBALL_DATA_KEY", ""); raw_od = os.environ.get("ODDS_API_KEY", "")
+    print(f"секрети: FOOTBALL_DATA_KEY {len(raw_fd.split())} част(и), ODDS_API_KEY {len(raw_od.split())} част(и)", flush=True)
+    key = clean_key(raw_fd, lambda t: get("https://api.football-data.org/v4/competitions/PL", {"X-Auth-Token": t}, tries=1))
     if key: matches += fetch_fd_org(key, report)
     else: report["football-data.org"] = "ГРЕШКА: липсва FOOTBALL_DATA_KEY"
     matches += fetch_co_uk(report)
-    okey = os.environ.get("ODDS_API_KEY", "").strip()
+    okey = clean_key(raw_od, lambda t: get("https://api.the-odds-api.com/v4/sports?apiKey=" + t, tries=1))
     oddsf = DATA / "odds.json"; age = 1e9
     if oddsf.exists(): age = (time.time() - oddsf.stat().st_mtime) / 3600
     if okey and age >= float(os.environ.get("ODDS_MIN_AGE_HOURS", "30")):
