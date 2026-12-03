@@ -1,6 +1,6 @@
 {
- "_време": "2026-12-03T20:43:46Z",
- "Premier League": "ОК: 380 мача (football-data.org)",
+ "_време": "2026-12-03T20:47:51Z",
+ "Premier League": "ОК: 379 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
  "Bundesliga": "ОК: 306 мача (football-data.org)",
@@ -8,7 +8,7 @@
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 306 мача (football-data.org)",
  "Primeira Liga": "ОК: 306 мача (football-data.org)",
- "Brasileirao": "ОК: 380 мача (football-data.org)",
+ "Brasileirao": "ОК: 370 мача (football-data.org)",
  "fixtures.csv": "редове: 43, по Div: E0=10, E2=12, E3=11, SC0=6, SC1=2, SP1=2",
  "League One": "ОК: 203 мача, 0 предстоящи",
  "League Two": "ОК: 211 мача, 0 предстоящи",
@@ -41,5 +41,9 @@
  "Switzerland Super League": "ОК: 90 мача, 0 предстоящи",
  "USA MLS": "ОК: 528 мача, 3 предстоящи",
  "odds": "от кеш: 147 мача",
- "несвързани_коефициенти": []
+ "несвързани_коефициенти": [
+  "Premier League: Tottenham Hotspur - Fulham",
+  "La Liga: Athletic Bilbao - Real Madrid",
+  "La Liga: Deportivo La Coruña - Athletic Bilbao"
+ ]
 }
