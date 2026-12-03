@@ -216,6 +216,10 @@ def fetch_co_uk(report, today=None):
             res += ms; report[league] = f"ОК: {sum(m['status']=='FINISHED' for m in ms)} мача, {sum(m['upcoming'] for m in ms)} предстоящи"
         except Exception as e:
             report[league] = f"ГРЕШКА: {e}"
+    cut = datetime.now(timezone.utc) - timedelta(hours=3)      # „предстоящ“ мач в миналото = още без резултат
+    for m in res:
+        if m["upcoming"] and datetime.fromisoformat(m["date"].replace("Z", "+00:00")) < cut:
+            m["upcoming"] = False; m["status"] = "NO_RESULT"
     return res
 
 # ---------- свързване на коефициенти с мачове ----------
@@ -260,11 +264,12 @@ def main():
     matches = []
     raw_fd = os.environ.get("FOOTBALL_DATA_KEY", ""); raw_od = os.environ.get("ODDS_API_KEY", "")
     print(f"секрети: FOOTBALL_DATA_KEY {len(raw_fd.split())} част(и), ODDS_API_KEY {len(raw_od.split())} част(и)", flush=True)
-    key = clean_key(raw_fd, lambda t: get("https://api.football-data.org/v4/competitions/PL", {"X-Auth-Token": t}, tries=1))
+    all_tokens = raw_fd + " " + raw_od
+    key = clean_key(all_tokens, lambda t: get("https://api.football-data.org/v4/competitions/PL", {"X-Auth-Token": t}, tries=1))
     if key: matches += fetch_fd_org(key, report)
     else: report["football-data.org"] = "ГРЕШКА: липсва FOOTBALL_DATA_KEY"
     matches += fetch_co_uk(report)
-    okey = clean_key(raw_od, lambda t: get("https://api.the-odds-api.com/v4/sports?apiKey=" + t, tries=1))
+    okey = clean_key(all_tokens, lambda t: get("https://api.the-odds-api.com/v4/sports?apiKey=" + t, tries=1))
     oddsf = DATA / "odds.json"; age = 1e9
     if oddsf.exists(): age = (time.time() - oddsf.stat().st_mtime) / 3600
     if okey and age >= float(os.environ.get("ODDS_MIN_AGE_HOURS", "30")):
