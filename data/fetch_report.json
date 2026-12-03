@@ -1,5 +1,5 @@
 {
- "_време": "2026-12-03T20:18:38Z",
+ "_време": "2026-12-03T20:21:55Z",
  "Premier League": "ОК: 379 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
@@ -40,6 +40,15 @@
  "Sweden Allsvenskan": "ОК: 240 мача, 0 предстоящи",
  "Switzerland Super League": "ОК: 90 мача, 0 предстоящи",
  "USA MLS": "ОК: 528 мача, 3 предстоящи",
- "odds": "няма коефициенти",
- "несвързани_коефициенти": []
+ "odds": "The Odds API: 147 мача",
+ "несвързани_коефициенти": [
+  "Premier League: Tottenham Hotspur - Fulham",
+  "Bundesliga: Bayern Munich - SC Paderborn",
+  "Bundesliga: TSG Hoffenheim - Bayern Munich",
+  "Serie A: Frosinone - Inter Milan",
+  "Serie A: Inter Milan - Torino",
+  "Ligue 1: Rennes - Brest",
+  "Ligue 1: Rennes - AS Monaco",
+  "Primeira Liga: Sporting Lisbon - CS Maritimo"
+ ]
 }
