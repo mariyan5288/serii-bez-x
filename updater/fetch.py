@@ -233,7 +233,7 @@ ALIAS = {"intermilan": "internazionalemilano", "inter": "internazionalemilano", 
          "sportinglisbon": "sportingportugal", "sportingclubeportugal": "sportingportugal", "sportingcp": "sportingportugal", "rennes": "staderennais",
          "brest": "stadebrestois", "psg": "parissaintgermain", "parissg": "parissaintgermain",
          "manutd": "manchesterunited", "mancity": "manchestercity", "spurs": "tottenhamhotspur",
-         "atletico": "atleticomadrid", "athleticbilbao": "athleticclub", "wolves": "wolverhamptonwanderers",
+         "atletico": "atleticomadrid", "athleticbilbao": "athletic", "wolves": "wolverhamptonwanderers",
          "milan": "acmilan", "lyon": "olympiquelyonnais", "cologne": "koln", "monchengladbach": "borussiamonchengladbach", "gladbach": "borussiamonchengladbach"}
 
 def _j(s):
