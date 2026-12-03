@@ -245,6 +245,9 @@ def same_team(a, b):
     if not ja or not jb: return False
     if ja == jb: return True
     ta, tb = norm(a), norm(b)
+    small, big = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
+    tokeq = lambda x, y: x == y or (min(len(x), len(y)) >= 4 and (x.startswith(y) or y.startswith(x)))
+    if small and all(any(tokeq(x, y) for y in big) for x in small): return True   # „Real Betis“ ⊂ „Real Betis Balompié“
     if len(ta) >= 2 and len(tb) >= 2 and ta[0] == tb[0]:        # Manchester City и Manchester United не са един отбор
         return SequenceMatcher(None, "".join(ta[1:]), "".join(tb[1:])).ratio() >= 0.7
     if min(len(ja), len(jb)) >= 5 and (ja in jb or jb in ja): return True
