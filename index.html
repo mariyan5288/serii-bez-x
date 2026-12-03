@@ -16,7 +16,7 @@
 :root{--bg:#f6f7f4;--card:#fff;--ink:#14231a;--mut:#667268;--line:#e1e5de;--acc:#1f7a43;--red:#c8372d;--yel:#b7860b;--blu:#2467b3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101712;--card:#18221b;--ink:#e8efe9;--mut:#93a197;--line:#27352b;--acc:#4fbf7a;--red:#ff7b6e;--yel:#e8b73a;--blu:#6fb0ff}}
 :root[data-theme="dark"]{--bg:#101712;--card:#18221b;--ink:#e8efe9;--mut:#93a197;--line:#27352b;--acc:#4fbf7a;--red:#ff7b6e;--yel:#e8b73a;--blu:#6fb0ff}
-.sg{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-top:4px}.sgi{padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}.sgi:last-child{border-bottom:0}
+.sg{max-height:50vh;-webkit-overflow-scrolling:touch;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-top:4px}.sgi{padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}.sgi:last-child{border-bottom:0}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{padding:14px 14px 6px}h1{margin:0;font-size:20px}.sub{color:var(--mut);font-size:12px;margin-top:2px}
@@ -81,9 +81,9 @@ function seenAll(){const s={};D.bets.forEach(x=>{const l=((D.last5||{})[x[0]]||[
 function xBanner(){const n=newX();return n.length?`<div class="sum" style="display:block"><b>Нов Х при твои отбори</b>${n.map(p=>`<div class="d">${p[0]}: ${p[1].replace("[Х]","<b class='x'>[Х]</b>")}</div>`).join("")}<button class="btn s" onclick="seenAll()">Видях</button><div class="d">Отбележи „Спечелен“ в „Моите залози“.</div></div>`:""}
 
 function sgShow(inp){let b=inp.nextElementSibling;if(!b||!b.classList||!b.classList.contains("sg")){b=document.createElement("div");b.className="sg";inp.parentNode.insertBefore(b,inp.nextSibling)}
-const q=inp.value.trim().toLowerCase(),all=[...new Set((D.teams||[]).map(z=>z[0]))].sort(),m=(q?all.filter(n=>n.toLowerCase().includes(q)):all).slice(0,40);
-if(!m.length||(m.length===1&&m[0].toLowerCase()===q)){b.innerHTML="";return}
-b.innerHTML=m.map(n=>`<div class="sgi" data-n="${n.replace(/"/g,"&quot;")}">${n}</div>`).join("");
+const q=inp.value.trim().toLowerCase(),seen={},all=(D.teams||[]).filter(z=>!seen[z[0]]&&(seen[z[0]]=1)).sort((a,b)=>a[0].localeCompare(b[0])),m=(q?all.filter(z=>(z[0]+" "+z[1]).toLowerCase().includes(q)):all).slice(0,300);
+if(!m.length||(m.length===1&&m[0][0].toLowerCase()===q)){b.innerHTML="";return}
+b.innerHTML=m.map(z=>`<div class="sgi" data-n="${z[0].replace(/"/g,"&quot;")}">${z[0]} <span class="d">· ${z[1]}</span></div>`).join("");
 b.querySelectorAll(".sgi").forEach(e=>e.onclick=ev=>{ev.preventDefault();inp.value=e.dataset.n;b.innerHTML="";inp.dispatchEvent(new Event("change"))})}
 document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.sg)sgShow(e.target)});
 document.addEventListener("focusin",e=>{if(e.target.dataset&&e.target.dataset.sg)sgShow(e.target)});
