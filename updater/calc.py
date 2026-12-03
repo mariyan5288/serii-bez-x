@@ -17,7 +17,7 @@ def build_teams(matches, weight=LEAGUE_WEIGHT, now=None):
         if m["status"] == "FINISHED":
             hg, ag = m["hg"] or 0, m["ag"] or 0
             for team, opp, gf, ga, home in ((m["home"], m["away"], hg, ag, True), (m["away"], m["home"], ag, hg, False)):
-                games[team].append((m["date"], gf, ga, home))
+                games[team].append((m["date"], gf, ga, home, opp))
         elif m.get("upcoming"):
             upcoming[m["home"]].append((m["date"], True, m["away"], m))
             upcoming[m["away"]].append((m["date"], False, m["home"], m))
@@ -65,3 +65,26 @@ def team_view(teams, t, opp=None, odds=None):
     goals_p = draw_prob_goals(lam) if lam is not None else None # AN
     parts = [p for p in (hist, book, goals_p) if p is not None]
     return dict(hist=hist, book=book, goals=goals_p, potential=sum(parts) / len(parts) if parts else None)
+
+
+def broken_streaks(matches, min_streak=5):
+    """Листът „Счупени серии“: всяко равенство, преди което отборът е имал поне min_streak мача без Х.
+    Връща [(дата_на_Х, отбор, лига, серия)], най-новите първи."""
+    games = defaultdict(list)
+    for m in matches:
+        if m["status"] != "FINISHED":
+            continue
+        for t in (m["home"], m["away"]):
+            games[t].append((m["date"], m["hg"] == m["ag"], m["league"]))
+    out = []
+    for t, g in games.items():
+        run = 0
+        for date, draw, lg in sorted(g):
+            if draw:
+                if run >= min_streak:
+                    out.append((date, t, lg, run))
+                run = 0
+            else:
+                run += 1
+    out.sort(key=lambda x: (-x[0], x[1]))
+    return out
