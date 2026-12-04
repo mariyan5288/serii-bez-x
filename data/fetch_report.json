@@ -1,11 +1,11 @@
 {
- "_време": "2026-12-04T21:31:10Z",
+ "_време": "2026-12-04T21:59:00Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
- "Championship": "ОК: 552 мача (football-data.org)",
+ "Championship": "ОК: 551 мача (football-data.org)",
  "La Liga": "ОК: 379 мача (football-data.org)",
  "Bundesliga": "ОК: 306 мача (football-data.org)",
- "Serie A": "ОК: 379 мача (football-data.org)",
- "Ligue 1": "ОК: 305 мача (football-data.org)",
+ "Serie A": "ОК: 380 мача (football-data.org)",
+ "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 306 мача (football-data.org)",
  "Primeira Liga": "ОК: 305 мача (football-data.org)",
  "Brasileirao": "ОК: 380 мача (football-data.org)",
@@ -43,6 +43,7 @@
  "odds": "от кеш: 147 мача",
  "несвързани_коефициенти": [
   "Premier League: Tottenham Hotspur - Fulham",
+  "Championship: Sheffield United - West Ham United",
   "La Liga: Alavés - Espanyol",
   "Bundesliga: Bayern Munich - SC Paderborn",
   "Serie A: Bologna - AS Roma",
