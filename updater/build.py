@@ -25,6 +25,12 @@ def main(now=None):
         ms.append({**m, "date": days(m["date"])})
     T = calc.build_teams(ms)
     now_d = (now - EPOCH).total_seconds() / 86400
+    rec = {}
+    for m in ms:
+        if m["status"] == "FINISHED" and m.get("hg") is not None and m.get("ag") is not None:
+            for t, f, g in ((m["home"], m["hg"], m["ag"]), (m["away"], m["ag"], m["hg"])):
+                r = rec.setdefault(t, [0, 0, 0, 0])      # победи, загуби, вкарани, допуснати
+                r[0] += f > g; r[1] += f < g; r[2] += f; r[3] += g
     stat, teams, last5 = [], [], {}
     for t, d in sorted(T.items()):
         nxt = next((u for u in d["upcoming"] if u[0] > now_d - 2 / 24), None)     # [0] = дата
@@ -37,7 +43,7 @@ def main(now=None):
         else:
             v = calc.team_view(T, t)
             row = [t, d["league"], d["streak"], None, "", None, "", r3(v["potential"]), r3(d["fair_odds"])]
-        stat.append(row); teams.append([t, d["league"], d["streak"], d["played"], d["draws"]])
+        stat.append(row); teams.append([t, d["league"], d["streak"], d["played"], d["draws"]] + rec.get(t, [0, 0, 0, 0]))
         l5 = []
         for date, gf, ga, home, opp in reversed(d["last5"]):
             l5.append(f'{local(date).strftime("%d.%m")} {"Д" if home else "Г"} {opp} {gf}:{ga}' + (" [Х]" if gf == ga else ""))
