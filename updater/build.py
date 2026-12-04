@@ -60,8 +60,11 @@ def main(now=None):
             r["up"] += 1
     leagues = sorted(([k, v["n"], v["d"], round(100 * v["d"] / v["n"], 1), v["fr"], v["to"], v["up"], len(v["tm"]), round(v["g"] / v["n"], 2)]
                       for k, v in lg.items() if v["n"]), key=lambda x: -x[3])
+    fin = [m for m in raw if m["status"] == "FINISHED" and m.get("hg") is not None and m.get("ag") is not None]
+    fin.sort(key=lambda m: m["date"], reverse=True)
+    recent = [[datetime.fromisoformat(m["date"].replace("Z", "+00:00")).astimezone(TZ).strftime("%Y-%m-%dT%H:%M"), m["league"], m["home"], m["away"], m["hg"], m["ag"]] for m in fin[:50]]
     site = dict(meta=dict(upd=now.astimezone(TZ).strftime("%d.%m.%Y %H:%M"), matches=len(ms), teams=len(T)),
-                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues)
+                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent)
     (DATA / "site.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
     print("site.json:", len(stat), "отбора,", len(broken), "счупени серии")
 
