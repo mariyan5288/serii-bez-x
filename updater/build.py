@@ -43,8 +43,14 @@ def main(now=None):
             l5.append(f'{local(date).strftime("%d.%m")} {"Д" if home else "Г"} {opp} {gf}:{ga}' + (" [Х]" if gf == ga else ""))
         last5[t] = l5
     broken = [[local(date).strftime("%Y-%m-%dT00:00"), t, lg, n] for date, t, lg, n in calc.broken_streaks(ms, 5)][:500]
+    lg = {}
+    for m in raw:
+        if m["status"] == "FINISHED" and m.get("hg") is not None and m.get("ag") is not None:
+            r = lg.setdefault(m["league"], [0, 0, "9", "0"])
+            r[0] += 1; r[1] += m["hg"] == m["ag"]; r[2] = min(r[2], m["date"][:10]); r[3] = max(r[3], m["date"][:10])
+    leagues = sorted(([k, v[0], v[1], round(100 * v[1] / v[0], 1), v[2], v[3]] for k, v in lg.items()), key=lambda x: -x[3])
     site = dict(meta=dict(upd=now.astimezone(TZ).strftime("%d.%m.%Y %H:%M"), matches=len(ms), teams=len(T)),
-                stat=stat, teams=teams, broken=broken, last5=last5)
+                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues)
     (DATA / "site.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
     print("site.json:", len(stat), "отбора,", len(broken), "счупени серии")
 

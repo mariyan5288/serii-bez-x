@@ -50,7 +50,7 @@ footer{color:var(--mut);font-size:12px;padding:0 14px 24px;max-width:720px;margi
 <footer>Статистиката се обновява сама на всеки 3 часа. Залозите ти се пазят само в този браузър. Серия без Х не прави равенството по-вероятно в следващия мач, а ориентирът е оценка, не гаранция. Не е препоръка за залагане.</footer>
 <script>
 const D={"stat":[],"teams":[],"broken":[],"last5":{},"bets":[],"cur":[],"tobet":[],"meta":{"upd":"…"}};
-const TABS=[["stat","Статистика"],["bets","Моите залози"],["teams","Отбори лига"],["tobet","За залагане"],["cur","Актуални отбори"],["brk","Счупени серии"],["cand","Кандидати"],["calc","Калкулатор"],["hist","История"]];
+const TABS=[["stat","Статистика"],["bets","Моите залози"],["teams","Отбори лига"],["tobet","За залагане"],["cur","Актуални отбори"],["brk","Счупени серии"],["cand","Кандидати"],["calc","Калкулатор"],["hist","История"],["lig","Лиги Х %"]];
 let HIST=[],BANK=0;let tab="stat";try{tab=localStorage.getItem("tab")||"stat"}catch(e){}
 let MULT=1.8,PROFIT=10,REAL={st:0,pf:0};
 try{const s=JSON.parse(localStorage.getItem("bets2")||"null");if(s&&Array.isArray(s.bets)){if(Array.isArray(s.hist))HIST=s.hist;if(s.bank!=null)BANK=+s.bank||0;D.bets=s.bets;MULT=s.mult||1.8;if(s.profit!=null)PROFIT=s.profit;if(s.real)REAL=s.real}}catch(e){}
@@ -116,7 +116,7 @@ else{const q=seenGet()||{},l0=((D.last5||{})[k?k[0]:t]||[])[0];if(l0){q[k?k[0]:t
 function setProfit(v){PROFIT=Math.max(0,+v||0);save();go()}
 function setMult(v){MULT=+v||1.8;D.bets.forEach(x=>{if(x[8]==="Загубен")x[11]=nextStake(x)});save();go()}
 if(!TABS.some(t=>t[0]===tab))tab="stat";
-const S={stat:{lg:"",min:10},bets:{st:""},teams:{lg:"Bundesliga",min:5},brk:{lg:"",min:8},cand:{lg:"",min:6},calc:{a:1,o:3.5,n:12}};
+const S={stat:{lg:"",min:10},bets:{st:""},teams:{lg:"Bundesliga",min:5},brk:{lg:"",min:8},cand:{lg:"",min:6},calc:{a:1,o:3.5,n:12},lig:{min:30}};
 const $=id=>document.getElementById(id);
 const eur=n=>n==null?"–":Number(n).toFixed(2).replace(".",",")+" €";
 const dt=s=>{if(!s)return "няма мач";const a=s.split("T"),p=a[0].split("-");return p[2]+"."+p[1]+(a[1]&&a[1]!=="00:00"?" "+a[1]:"")};
@@ -158,6 +158,8 @@ return `<div class="d" style="margin-bottom:8px">Колко пари трябв�
 hist(){const h=HIST.slice().reverse(),old=D.bets.filter(x=>x[8]==="Спечелен"&&!HIST.some(q=>q[0]===x[0])),op=old.reduce((a,x)=>a+x[3]*x[4]-x[7],0),os=old.reduce((a,x)=>a+x[7],0),cur=D.bets.filter(x=>x[8]!=="Спечелен"),tot=h.reduce((a,x)=>a+x[3],0)+op,st=h.reduce((a,x)=>a+x[2],0)+os,by={};h.forEach(x=>{const m=x[1].slice(0,7);by[m]=(by[m]||0)+x[3]});
 const sg=n=>(n>0?"+":"")+eur(n);
 return `<div class="sum"><div><b>${h.length+old.length}</b><span>спечелени серии</span></div><div><b style="color:var(--${tot>=0?"acc":"red"})">${sg(tot)}</b><span>чиста печалба</span></div><div><b>${eur(st)}</b><span>заложено в тях</span></div></div><div class="d" style="margin-bottom:8px">В игра сега: <b>${cur.length}</b> серии, заложени <b>${eur(cur.reduce((a,x)=>a+x[7],0))}</b>. Тук се броят само спечелените серии. Записват се, когато отбележиш „Спечелен“. По месеци: ${Object.keys(by).sort().reverse().map(m=>m.slice(5)+"."+m.slice(0,4)+" "+sg(by[m])).join(" · ")||"още няма"}. Спечелените преди тази версия не са записани.</div>`+(h.map(x=>`<div class="r"><div class="m"><div class="t">${x[0]}</div><div class="d">${x[1].split("-").reverse().join(".")} · ${x[4]} стъпки · заложено ${eur(x[2])} · печалба <b style="color:var(--${x[3]>=0?"acc":"red"})">${sg(x[3])}</b></div></div></div>`).join("")||empty)+histExtra()},
+lig(){const L=(D.leagues||[]).filter(x=>S.lig.all||x[1]>=S.lig.min),tot=(D.leagues||[]).reduce((a,x)=>a+x[1],0),dr=(D.leagues||[]).reduce((a,x)=>a+x[2],0),avg=tot?dr/tot*100:0,mx=Math.max(40,...L.map(x=>x[3]));
+return `<div class="d" style="margin-bottom:8px">Колко от изиграните мачове в лигата са свършили Х. Данни от изтеглените мачове (за някои лиги е от началото на годината, за други от началото на сезона). Всички лиги заедно: <b>${avg.toFixed(1)}%</b> от ${tot} мача.</div><div class="f"><label>Мин. изиграни мача<input type="number" min="0" value="${S.lig.min}" onchange="S.lig.min=+this.value||0;go()"></label></div>`+(L.map(x=>`<div class="r" style="display:block"><div style="display:flex;justify-content:space-between"><span class="t">${x[0]}</span><b class="${x[3]>=avg+2?"x":""}">${x[3].toFixed(1)}%</b></div><div style="background:var(--line);border-radius:6px;height:10px;margin:6px 0"><div style="width:${x[3]/mx*100}%;height:10px;border-radius:6px;background:var(--${x[3]>=avg?"acc":"blu"})"></div></div><div class="d">${x[2]} Х от ${x[1]} мача · от ${x[4].split("-").reverse().join(".")} до ${x[5].split("-").reverse().join(".")}${x[1]<60?" · малко мачове, не е сигурно":""}</div></div>`).join("")||empty)},
 brk(){const s=S.brk,r=D.broken.filter(x=>x[3]>=s.min&&(!s.lg||x[2]===s.lg));
 return filt("brk","Мин. серия преди Х",uniq(D.broken.map(x=>x[2])))+`<div class="d" style="margin-bottom:8px">${r.length} счупени серии този сезон</div>`+(r.slice(0,120).map(x=>`<div class="r">${badge(x[3])}<div class="m"><div class="t">${x[1]}</div><div class="d">${x[2]} · Х на ${dt(x[0])}</div></div></div>`).join("")||empty)}
 };
@@ -172,7 +174,7 @@ function go(){if(!OK){gate();return}try{localStorage.setItem("tab",tab)}catch(e)
 $("nav").innerHTML=TABS.map(t=>`<button class="${t[0]===tab?"on":""}" onclick="tab='${t[0]}';go();scrollTo(0,0)">${t[1]}</button>`).join("");
 $("v").innerHTML=V[tab==="brk"?"brk":tab]();$("sub").textContent="Данни от "+D.meta.upd}
 checkAct();go();
-fetch("data/site.json?"+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{["stat","teams","broken","last5","meta"].forEach(k=>D[k]=j[k]);go()}).catch(()=>{$("v").innerHTML='<div class="empty">Данните не се заредиха. Опитай пак след малко.</div>'});
+fetch("data/site.json?"+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{["stat","teams","broken","last5","meta","leagues"].forEach(k=>D[k]=j[k]);go()}).catch(()=>{$("v").innerHTML='<div class="empty">Данните не се заредиха. Опитай пак след малко.</div>'});
 </script>
 </body>
 </html>
