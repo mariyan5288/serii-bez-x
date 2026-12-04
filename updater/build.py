@@ -37,7 +37,7 @@ def main(now=None):
         else:
             v = calc.team_view(T, t)
             row = [t, d["league"], d["streak"], None, "", None, "", r3(v["potential"]), r3(d["fair_odds"])]
-        stat.append(row); teams.append([t, d["league"], d["streak"]])
+        stat.append(row); teams.append([t, d["league"], d["streak"], d["played"], d["draws"]])
         l5 = []
         for date, gf, ga, home, opp in reversed(d["last5"]):
             l5.append(f'{local(date).strftime("%d.%m")} {"Д" if home else "Г"} {opp} {gf}:{ga}' + (" [Х]" if gf == ga else ""))
