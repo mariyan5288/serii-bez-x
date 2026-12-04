@@ -5,7 +5,7 @@ on:
   workflow_dispatch:            # бутон „Run workflow“ за ръчно пускане
   push:
     branches: [main]
-    paths: ["index.html", "manifest.webmanifest", "icons/**", "updater/**", ".github/workflows/update.yml"]
+    paths: ["data/codes.json", "index.html", "manifest.webmanifest", "icons/**", "updater/**", ".github/workflows/update.yml"]
 permissions:
   contents: write
   pages: write
@@ -54,6 +54,7 @@ jobs:
           cp index.html manifest.webmanifest _site/
           cp -r icons _site/
           cp data/site.json _site/data/
+          cp data/codes.json _site/data/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

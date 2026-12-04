@@ -151,10 +151,17 @@ return `<div class="sum"><div><b>${h.length}</b><span>спечелени сер�
 brk(){const s=S.brk,r=D.broken.filter(x=>x[3]>=s.min&&(!s.lg||x[2]===s.lg));
 return filt("brk","Мин. серия преди Х",uniq(D.broken.map(x=>x[2])))+`<div class="d" style="margin-bottom:8px">${r.length} счупени серии този сезон</div>`+(r.slice(0,120).map(x=>`<div class="r">${badge(x[3])}<div class="m"><div class="t">${x[1]}</div><div class="d">${x[2]} · Х на ${dt(x[0])}</div></div></div>`).join("")||empty)}
 };
-function go(){try{localStorage.setItem("tab",tab)}catch(e){}
+let OK=false,CODES=null;try{OK=!!localStorage.getItem("act")}catch(e){}
+const nc=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,"");
+async function sha(c){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(nc(c)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function loadCodes(){try{const r=await fetch("data/codes.json?"+Date.now());if(!r.ok)throw 0;CODES=(await r.json()).h||[];return true}catch(e){return false}}
+async function checkAct(){if(!await loadCodes())return;let c=null;try{c=localStorage.getItem("act")}catch(e){}if(c){OK=CODES.includes(await sha(c));if(!OK)try{localStorage.removeItem("act")}catch(e){}}else OK=false;go()}
+async function activate(){const v=$("ac").value;if(nc(v).length<8){$("ae").textContent="Въведи кода.";return}if(!CODES&&!await loadCodes()){$("ae").textContent="Няма връзка. Опитай пак.";return}if(CODES.includes(await sha(v))){try{localStorage.setItem("act",nc(v))}catch(e){}OK=true;go()}else $("ae").textContent="Невалиден код."}
+function gate(){$("nav").innerHTML="";$("v").innerHTML=`<div class="sum" style="display:block"><b>Въведи код за активация</b><div class="d" style="margin:6px 0">Кодът е от този, който ти е пратил линка.</div><input id="ac" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><div id="ae" class="warn"></div><button class="btn" style="margin-top:8px" onclick="activate()">Активирай</button></div>`;$("sub").textContent=""}
+function go(){if(!OK){gate();return}try{localStorage.setItem("tab",tab)}catch(e){}
 $("nav").innerHTML=TABS.map(t=>`<button class="${t[0]===tab?"on":""}" onclick="tab='${t[0]}';go();scrollTo(0,0)">${t[1]}</button>`).join("");
 $("v").innerHTML=V[tab==="brk"?"brk":tab]();$("sub").textContent="Данни от "+D.meta.upd}
-go();
+checkAct();go();
 fetch("data/site.json?"+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{["stat","teams","broken","last5","meta"].forEach(k=>D[k]=j[k]);go()}).catch(()=>{$("v").innerHTML='<div class="empty">Данните не се заредиха. Опитай пак след малко.</div>'});
 </script>
 </body>
