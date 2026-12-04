@@ -45,10 +45,15 @@ def main(now=None):
     broken = [[local(date).strftime("%Y-%m-%dT00:00"), t, lg, n] for date, t, lg, n in calc.broken_streaks(ms, 5)][:500]
     lg = {}
     for m in raw:
+        r = lg.setdefault(m["league"], dict(n=0, d=0, g=0, fr="9", to="0", up=0, tm=set()))
+        r["tm"].add(m["home"]); r["tm"].add(m["away"])
         if m["status"] == "FINISHED" and m.get("hg") is not None and m.get("ag") is not None:
-            r = lg.setdefault(m["league"], [0, 0, "9", "0"])
-            r[0] += 1; r[1] += m["hg"] == m["ag"]; r[2] = min(r[2], m["date"][:10]); r[3] = max(r[3], m["date"][:10])
-    leagues = sorted(([k, v[0], v[1], round(100 * v[1] / v[0], 1), v[2], v[3]] for k, v in lg.items()), key=lambda x: -x[3])
+            r["n"] += 1; r["d"] += m["hg"] == m["ag"]; r["g"] += m["hg"] + m["ag"]
+            r["fr"] = min(r["fr"], m["date"][:10]); r["to"] = max(r["to"], m["date"][:10])
+        elif m.get("upcoming") and m["status"] not in ("NO_RESULT",):
+            r["up"] += 1
+    leagues = sorted(([k, v["n"], v["d"], round(100 * v["d"] / v["n"], 1), v["fr"], v["to"], v["up"], len(v["tm"]), round(v["g"] / v["n"], 2)]
+                      for k, v in lg.items() if v["n"]), key=lambda x: -x[3])
     site = dict(meta=dict(upd=now.astimezone(TZ).strftime("%d.%m.%Y %H:%M"), matches=len(ms), teams=len(T)),
                 stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues)
     (DATA / "site.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
