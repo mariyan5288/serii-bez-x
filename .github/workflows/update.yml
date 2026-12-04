@@ -39,6 +39,7 @@ jobs:
         continue-on-error: true
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TEAMS: ${{ secrets.NTFY_TEAMS }}
         run: python -u updater/notify.py /tmp/old_site.json
       - name: Запис в проекта
         if: always()
