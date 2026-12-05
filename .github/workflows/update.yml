@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "17 */3 * * *"      # на всеки 3 часа
   workflow_dispatch:            # бутон „Run workflow“ за ръчно пускане
+    inputs:
+      test_notification:
+        description: "Прати пробно известие (true/false)"
+        default: "false"
   push:
     branches: [main]
     paths: ["data/codes.json", "index.html", "manifest.webmanifest", "icons/**", "updater/**", ".github/workflows/update.yml"]
@@ -40,6 +44,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_TEAMS: ${{ secrets.NTFY_TEAMS }}
+          NTFY_TEST: ${{ github.event.inputs.test_notification }}
         run: python -u updater/notify.py /tmp/old_site.json
       - name: Запис в проекта
         if: always()

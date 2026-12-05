@@ -5,6 +5,9 @@ MIN = int(os.environ.get("NTFY_MIN", "7"))
 topic = os.environ.get("NTFY_TOPIC", "").strip()
 if not topic:
     print("NTFY_TOPIC не е зададен – без известия"); sys.exit(0)
+if os.environ.get("NTFY_TEST") == "true":
+    req = urllib.request.Request("https://ntfy.sh/" + topic, data="Тест: известията работят.".encode("utf-8"), headers={"Title": "Test", "Priority": "high"})
+    urllib.request.urlopen(req, timeout=20).read(); print("пробното известие е изпратено"); sys.exit(0)
 try:
     old = json.load(open(sys.argv[1], encoding="utf-8"))
 except Exception:
