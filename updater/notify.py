@@ -6,8 +6,11 @@ topic = os.environ.get("NTFY_TOPIC", "").strip()
 if not topic:
     print("NTFY_TOPIC не е зададен – без известия"); sys.exit(0)
 if os.environ.get("NTFY_TEST") == "true":
+    raw = os.environ.get("NTFY_TOPIC", "")
+    print("диагностика: дължина на темата", len(topic), "(в секрета", len(raw), "знака); интервали/нови редове:", raw != raw.strip() or any(c.isspace() for c in raw),
+          "; само малки латински букви, цифри и тире:", all(c.islower() or c.isdigit() or c == "-" for c in topic if c.isascii()) and topic.isascii())
     req = urllib.request.Request("https://ntfy.sh/" + topic, data="Тест: известията работят.".encode("utf-8"), headers={"Title": "Test", "Priority": "high"})
-    urllib.request.urlopen(req, timeout=20).read(); print("пробното известие е изпратено"); sys.exit(0)
+    r = urllib.request.urlopen(req, timeout=20); print("ntfy отговор:", r.status, r.read(120).decode("utf-8", "ignore")[:0]); print("пробното известие е изпратено"); sys.exit(0)
 try:
     old = json.load(open(sys.argv[1], encoding="utf-8"))
 except Exception:
