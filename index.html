@@ -50,7 +50,7 @@ footer{color:var(--mut);font-size:12px;padding:0 14px 24px;max-width:720px;margi
 <footer>Статистиката се обновява сама на всеки 3 часа. Залозите ти се пазят само в този браузър. Серия без Х не прави равенството по-вероятно в следващия мач, а ориентирът е оценка, не гаранция. Не е препоръка за залагане.</footer>
 <script>
 const D={"stat":[],"teams":[],"broken":[],"last5":{},"bets":[],"cur":[],"tobet":[],"meta":{"upd":"…"}};
-const TABS=[["stat","Статистика"],["bets","Моите залози"],["teams","Отбори лига"],["tobet","За залагане"],["cur","Актуални отбори"],["brk","Счупени серии"],["cand","Кандидати"],["calc","Калкулатор"],["hist","История"],["lig","Лиги Х %"],["tbl","Таблица лига"],["prg","Прогресия"],["mch","Срещи по лиги"],["prog","Програма"],["rec","Последни 50"]];
+const TABS=[["stat","Статистика"],["bets","Моите залози"],["teams","Отбори лига"],["tobet","За залагане"],["cur","Актуални отбори"],["brk","Счупени серии"],["cand","Кандидати"],["calc","Калкулатор"],["hist","История"],["lig","Лиги Х %"],["tbl","Таблица лига"],["prg","Прогресия"],["mch","Срещи по лиги"],["need","Нужни суми"],["prog","Програма"],["rec","Последни 50"]];
 let HIST=[],BANK=0,LOG=null;let tab="stat";try{tab=localStorage.getItem("tab")||"stat"}catch(e){}
 let MULT=1.8,PROFIT=10,REAL={st:0,pf:0};
 try{const s=JSON.parse(localStorage.getItem("bets2")||"null");if(s&&Array.isArray(s.bets)){if(Array.isArray(s.hist))HIST=s.hist;if(s.bank!=null)BANK=+s.bank||0;if(Array.isArray(s.log))LOG=s.log;D.bets=s.bets;MULT=s.mult||1.8;if(s.profit!=null)PROFIT=s.profit;if(s.real)REAL=s.real}}catch(e){}
@@ -134,7 +134,7 @@ else{const q=seenGet()||{},l0=((D.last5||{})[k?k[0]:t]||[])[0];if(l0){q[k?k[0]:t
 function setProfit(v){PROFIT=Math.max(0,+v||0);save();go()}
 function setMult(v){MULT=+v||1.8;D.bets.forEach(x=>{if(x[8]==="Загубен")x[11]=nextStake(x)});save();go()}
 if(!TABS.some(t=>t[0]===tab))tab="stat";
-const S={stat:{lg:"",min:10},bets:{st:""},teams:{lg:"Bundesliga",min:5},brk:{lg:"",min:8},cand:{lg:"",min:6},calc:{a:1,o:3.5,n:12},lig:{min:30},tbl:{lg:"Premier League"},mch:{sort:"n"},rec:{team:""},prg:{tot:0,last:0,o:3.3,m:0,pf:null,n:10,pn:5}};
+const S={stat:{lg:"",min:10},bets:{st:""},teams:{lg:"Bundesliga",min:5},brk:{lg:"",min:8},cand:{lg:"",min:6},calc:{a:1,o:3.5,n:12},lig:{min:30},tbl:{lg:"Premier League"},mch:{sort:"n"},rec:{team:""},need:{team:"",n:10},prg:{tot:0,last:0,o:3.3,m:0,pf:null,n:10,pn:5}};
 const $=id=>document.getElementById(id);
 const eur=n=>n==null?"–":Number(n).toFixed(2).replace(".",",")+" €";
 const dt=s=>{if(!s)return "няма мач";const a=s.split("T"),p=a[0].split("-");return p[2]+"."+p[1]+(a[1]&&a[1]!=="00:00"?" "+a[1]:"")};
@@ -214,6 +214,18 @@ const r=D.recent||[];if(!r.length)return empty;let day="",o=pick+`<div class="d"
 r.forEach(m=>{const d=m[0].slice(0,10),x=m[4]===m[5];if(d!==day){day=d;o+=`<div class="d" style="margin:12px 0 4px"><b>${d.split("-").reverse().join(".")}</b></div>`}
 o+=`<div class="r"><div class="m"><div class="t">${m[2]} <b class="${x?"x":""}">${m[4]}:${m[5]}</b> ${m[3]}${x?" <span class='tag g'>Х</span>":""}</div><div class="d">${m[1]} · ${m[0].slice(11)}</div></div></div>`});
 return o},
+need(){const c=S.need,N=Math.min(30,Math.max(1,Math.round(c.n)||10)),own=D.bets.filter(x=>x[8]!=="Спечелен");
+if(!own.length)return '<div class="empty">Още нямаш отбори в залозите.</div>';
+const plan=x=>{let st=x[8]==="Загубен"&&x[11]?x[11]:nextStake(x),t=x[7],rows=[];for(let k=1;k<=N;k++){if(k>1)st=r2(st*MULT);t=r2(t+st);rows.push([st,t])}return rows};
+const P=own.map(x=>[x,plan(x)]),sel=c.team&&own.some(x=>x[0]===c.team)?c.team:"";
+const head=`<div class="d" style="margin-bottom:8px">Колко пари трябват, ако отборите не направят Х ${N} пъти поред. Първият залог е следващият по твоите правила (при „Чака“ се счита, че текущият мач е минус), всеки следващ е предишният × ${MULT}.</div><div class="f"><label>Покажи<select onchange="S.need.team=this.value;go()"><option value="">Всички мои отбори (общо)</option>${own.map(x=>`<option${x[0]===sel?" selected":""}>${x[0]}</option>`).join("")}</select></label><label>Брой мачове<input type="number" min="1" max="30" value="${N}" onchange="S.need.n=Math.min(30,Math.max(1,Math.round(+this.value)||10));go()"></label></div>`;
+const th=(a,b,c2)=>`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="color:var(--mut);text-align:right"><th style="text-align:left">Мач</th><th>${a}</th><th>${b}</th><th>${c2}</th></tr></thead><tbody>`;
+if(sel){const p=P.find(q=>q[0][0]===sel),x=p[0],rows=p[1],add=rows[N-1][1]-x[7];
+return head+`<div class="sum"><div><b>${eur(x[7])}</b><span>вече заложено</span></div><div><b>${eur(r2(add))}</b><span>още за ${N} мача</span></div><div><b>${eur(rows[N-1][1])}</b><span>общо на отбора</span></div></div>`+th("Залог","Още до тук","Общо на отбора")+rows.map((r,i)=>`<tr style="border-top:1px solid var(--line);text-align:right"><td style="text-align:left;padding:7px 4px"><b>${i+1}</b></td><td><b>${eur(r[0])}</b></td><td>${eur(r2(r[1]-x[7]))}</td><td>${eur(r[1])}</td></tr>`).join("")+`</tbody></table></div>`}
+const have=own.reduce((a,x)=>a+x[7],0),all=Array.from({length:N},(_,i)=>[P.reduce((a,q)=>a+q[1][i][0],0),P.reduce((a,q)=>a+q[1][i][1],0)]),add=all[N-1][1]-have;
+return head+`<div class="sum"><div><b>${eur(have)}</b><span>вече заложено във всички</span></div><div><b>${eur(r2(add))}</b><span>още за ${N} мача на всички</span></div><div><b>${eur(all[N-1][1])}</b><span>общо вложено</span></div></div>`+(BANK>0?`<div class="d" style="margin:6px 0">Банка ${eur(BANK)} · ${all[N-1][1]<=BANK?"стига":"<b style=\"color:var(--red)\">не стига, липсват "+eur(r2(all[N-1][1]-BANK))+"</b>"}</div>`:"")+
+`<div class="d" style="margin:12px 0 6px"><b>Сборът от всички отбори, ако нито един не направи Х</b></div>`+th("Залози","Още до тук","Общо вложено")+all.map((r,i)=>`<tr style="border-top:1px solid var(--line);text-align:right"><td style="text-align:left;padding:7px 4px"><b>${i+1}</b></td><td><b>${eur(r[0])}</b></td><td>${eur(r2(r[1]-have))}</td><td>${eur(r[1])}</td></tr>`).join("")+`</tbody></table></div>`+
+`<div class="d" style="margin:16px 0 6px"><b>По отбори поотделно</b></div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="color:var(--mut);text-align:right"><th style="text-align:left">Отбор</th><th>Заложено</th><th>Следващ</th><th>Още за ${N}</th><th>Общо</th></tr></thead><tbody>`+P.map(q=>{const x=q[0],r=q[1];return `<tr style="border-top:1px solid var(--line);text-align:right"><td style="text-align:left;padding:7px 4px"><b>${x[0]}</b> ${stTag(x[8])}</td><td>${eur(x[7])}</td><td>${eur(r[0][0])}</td><td>${eur(r2(r[N-1][1]-x[7]))}</td><td><b>${eur(r[N-1][1])}</b></td></tr>`}).join("")+`</tbody></table></div><div class="d" style="margin-top:6px">Натисни отбор в списъка „Покажи“ горе, за да видиш стъпките само за него.</div>`},
 brk(){const s=S.brk,r=D.broken.filter(x=>x[3]>=s.min&&(!s.lg||x[2]===s.lg));
 return filt("brk","Мин. серия преди Х",uniq(D.broken.map(x=>x[2])))+`<div class="d" style="margin-bottom:8px">${r.length} счупени серии този сезон</div>`+(r.slice(0,120).map(x=>`<div class="r">${badge(x[3])}<div class="m"><div class="t">${x[1]}</div><div class="d">${x[2]} · Х на ${dt(x[0])}</div></div></div>`).join("")||empty)}
 };
