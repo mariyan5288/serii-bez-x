@@ -1,12 +1,12 @@
 {
- "_време": "2026-12-06T19:00:27Z",
+ "_време": "2026-12-06T21:56:27Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 379 мача (football-data.org)",
  "Bundesliga": "ОК: 306 мача (football-data.org)",
  "Serie A": "ОК: 380 мача (football-data.org)",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
- "Eredivisie": "ОК: 305 мача (football-data.org)",
+ "Eredivisie": "ОК: 306 мача (football-data.org)",
  "Primeira Liga": "ОК: 305 мача (football-data.org)",
  "Brasileirao": "ОК: 380 мача (football-data.org)",
  "fixtures.csv": "редове: 164, по Div: D1=9, D2=9, E0=10, E1=12, E2=1, E3=2, EC=8, F1=9, F2=9, G1=6, I1=10, I2=10, N1=9, P1=9, SC0=6, SC1=5, SC2=5, SC3=5, SP1=10, SP2=11, T1=9",
@@ -73,6 +73,7 @@
   "La Liga: CA Osasuna - Elche CF",
   "La Liga: Athletic Bilbao - Real Madrid",
   "La Liga: Getafe - Valencia",
+  "La Liga: Atlético Madrid - Real Betis",
   "Bundesliga: Bayern Munich - SC Paderborn",
   "Bundesliga: Augsburg - 1. FC Köln",
   "Bundesliga: Bayer Leverkusen - Borussia Monchengladbach",
@@ -80,7 +81,6 @@
   "Bundesliga: Union Berlin - Hamburger SV",
   "Bundesliga: SC Freiburg - TSG Hoffenheim",
   "Bundesliga: Eintracht Frankfurt - Werder Bremen",
-  "Bundesliga: FC Schalke 04 - Borussia Dortmund",
-  "Bundesliga: Elversberg - VfB Stuttgart"
+  "Bundesliga: FC Schalke 04 - Borussia Dortmund"
  ]
 }
