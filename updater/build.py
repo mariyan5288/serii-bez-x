@@ -31,7 +31,7 @@ def main(now=None):
             for t, f, g in ((m["home"], m["hg"], m["ag"]), (m["away"], m["ag"], m["hg"])):
                 r = rec.setdefault(t, [0, 0, 0, 0])      # победи, загуби, вкарани, допуснати
                 r[0] += f > g; r[1] += f < g; r[2] += f; r[3] += g
-    stat, teams, last5 = [], [], {}
+    stat, teams, last5, upc = [], [], {}, {}
     for t, d in sorted(T.items()):
         nxt = next((u for u in d["upcoming"] if u[0] > now_d - 2 / 24), None)     # [0] = дата
         if nxt:
@@ -43,6 +43,12 @@ def main(now=None):
         else:
             v = calc.team_view(T, t)
             row = [t, d["league"], d["streak"], None, "", None, "", r3(v["potential"]), r3(d["fair_odds"])]
+        def pot(u):
+            o = u[3].get("odds") or {}
+            vv = calc.team_view(T, t, u[2] if u[2] in T else None, (o.get("h"), o.get("d"), o.get("a")) if o else None)
+            return r3(vv["potential"])
+        upc[t] = [[local(u[0]).strftime("%Y-%m-%dT%H:%M"), 1 if u[1] else 0, u[2], pot(u)]
+                  for u in sorted(d["upcoming"], key=lambda u: u[0]) if u[0] > now_d - 2 / 24][:40]
         stat.append(row); teams.append([t, d["league"], d["streak"], d["played"], d["draws"]] + rec.get(t, [0, 0, 0, 0]))
         l5 = []
         for date, gf, ga, home, opp in reversed(d["last5"]):
@@ -70,13 +76,6 @@ def main(now=None):
         games.setdefault(m["home"], []).append([d, 1, m["away"], m["hg"], m["ag"]])
         games.setdefault(m["away"], []).append([d, 0, m["home"], m["ag"], m["hg"]])
     games = {t: g[-50:][::-1] for t, g in games.items()}
-    upc = {}
-    for m in sorted(raw, key=lambda m: m["date"]):
-        if m.get("upcoming") and m["status"] not in ("FINISHED", "NO_RESULT"):
-            d = datetime.fromisoformat(m["date"].replace("Z", "+00:00")).astimezone(TZ).strftime("%Y-%m-%dT%H:%M")
-            upc.setdefault(m["home"], []).append([d, 1, m["away"]])
-            upc.setdefault(m["away"], []).append([d, 0, m["home"]])
-    upc = {t: g[:40] for t, g in upc.items()}
     site = dict(meta=dict(upd=now.astimezone(TZ).strftime("%d.%m.%Y %H:%M"), matches=len(ms), teams=len(T)),
                 stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc)
     (DATA / "site.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
