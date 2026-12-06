@@ -1,11 +1,11 @@
 {
- "_време": "2026-12-06T15:55:36Z",
+ "_време": "2026-12-06T15:57:18Z",
  "Premier League": "ОК: 378 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 379 мача (football-data.org)",
- "Bundesliga": "ОК: 306 мача (football-data.org)",
+ "Bundesliga": "ОК: 305 мача (football-data.org)",
  "Serie A": "ОК: 379 мача (football-data.org)",
- "Ligue 1": "ОК: 306 мача (football-data.org)",
+ "Ligue 1": "ОК: 305 мача (football-data.org)",
  "Eredivisie": "ОК: 305 мача (football-data.org)",
  "Primeira Liga": "ОК: 304 мача (football-data.org)",
  "Brasileirao": "ОК: 380 мача (football-data.org)",
@@ -74,13 +74,6 @@
   "Bundesliga: Bayern Munich - SC Paderborn",
   "Serie A: Bologna - AS Roma",
   "Serie A: Monza - Como",
-  "Serie A: Frosinone - Inter Milan",
-  "Serie A: Napoli - Lecce",
-  "Serie A: Genoa - Torino",
-  "Serie A: Lazio - Atalanta BC",
-  "Ligue 1: Toulouse - Paris Saint Germain",
-  "Eredivisie: SC Telstar - Groningen",
-  "Eredivisie: Willem II - Feyenoord",
-  "Eredivisie: Sparta Rotterdam - NEC Nijmegen"
+  "Serie A: Frosinone - Inter Milan"
  ]
 }
