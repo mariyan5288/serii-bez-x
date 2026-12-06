@@ -50,7 +50,7 @@ footer{color:var(--mut);font-size:12px;padding:0 14px 24px;max-width:720px;margi
 <footer>Статистиката се обновява сама на всеки 3 часа. Залозите ти се пазят само в този браузър. Серия без Х не прави равенството по-вероятно в следващия мач, а ориентирът е оценка, не гаранция. Не е препоръка за залагане.</footer>
 <script>
 const D={"stat":[],"teams":[],"broken":[],"last5":{},"bets":[],"cur":[],"tobet":[],"meta":{"upd":"…"}};
-const TABS=[["stat","Статистика"],["bets","Моите залози"],["teams","Отбори лига"],["tobet","За залагане"],["cur","Актуални отбори"],["brk","Счупени серии"],["cand","Кандидати"],["calc","Калкулатор"],["hist","История"],["lig","Лиги Х %"],["tbl","Таблица лига"],["prg","Прогресия"],["mch","Срещи по лиги"],["det","Отбор подробно"],["top","Най-много Х"],["need","Нужни суми"],["prog","Програма"],["rec","Последни 50"]];
+const TABS=[["stat","Статистика"],["bets","Моите залози"],["teams","Отбори лига"],["tobet","За залагане"],["cur","Актуални отбори"],["brk","Счупени серии"],["cand","Кандидати"],["calc","Калкулатор"],["hist","История"],["lig","Лиги Х %"],["prg","Прогресия"],["mch","Срещи по лиги"],["det","Отбор подробно"],["top","Най-много Х"],["need","Нужни суми"],["prog","Програма"],["rec","Последни 50"]];
 let HIST=[],BANK=0,LOG=null;let tab="stat";try{tab=localStorage.getItem("tab")||"stat"}catch(e){}
 let MULT=1.8,PROFIT=10,REAL={st:0,pf:0};
 try{const s=JSON.parse(localStorage.getItem("bets2")||"null");if(s&&Array.isArray(s.bets)){if(Array.isArray(s.hist))HIST=s.hist;if(s.bank!=null)BANK=+s.bank||0;if(Array.isArray(s.log))LOG=s.log;D.bets=s.bets;MULT=s.mult||1.8;if(s.profit!=null)PROFIT=s.profit;if(s.real)REAL=s.real}}catch(e){}
@@ -252,6 +252,13 @@ let h=pick+`<div style="margin-bottom:8px"><button class="btn s" onclick="detSet
 `<div class="r" style="display:block"><div class="t">Дома и гости</div>${row("Дома",t.home.d+" Х от "+t.home.n+" ("+pc(t.home.d,t.home.n)+")")}${row("Гости",t.away.d+" Х от "+t.away.n+" ("+pc(t.away.d,t.away.n)+")")}</div>`+
 `<div class="r" style="display:block"><div class="t">Последни 10 мача</div>${row("Х",t.l10.d+" от "+t.l10.n+" ("+pc(t.l10.d,t.l10.n)+")")}<div class="d">${t.g.slice(0,10).map(m=>m[3]===m[4]?"<b class='x'>Х</b>":"<span class='d'>·</span>").join(" ")} <span class="d">(най-новият първо)</span></div></div>`;
 if(st){const home=st[4]==="Дома";h+=`<div class="r" style="display:block"><div class="t">Следващ мач: ${st[4]} срещу ${st[6]}</div><div class="d">${dt(st[3])} · потенциал Х <span class="x">${st[7]!=null?Math.round(st[7]*100)+"%":"–"}</span> · коеф. Х ${st[5]?`<span class="x">${st[5]}</span>`:"няма"}</div>`;
+{const ps1=team?stPos(team[1],c.team):null,ot=D.teams.find(z=>z[0]===opp),ps2=ot?stPos(ot[1],opp):null,pt=z=>z?z[5]*3+z[4]:0,fm5=n=>((D.last5||{})[n]||[]).slice(0,5).map(m=>m.includes("[Х]")?"<b class='x'>Х</b>":"<span class='d'>·</span>").join(" ");
+h+=row("Класиране",c.team+" е №"+(ps1?ps1[0]:"–")+(team?" ("+pt(team)+" т.)":"")+", "+opp+" е №"+(ps2?ps2[0]:"–")+(ot?" ("+pt(ot)+" т.)":""));
+h+=`<div class="d">Последни 5 (най-новият първо): ${c.team} ${fm5(c.team)} · ${opp} ${fm5(opp)}</div>`;
+h+=row("Поредни мачове без Х",c.team+" "+(team?team[2]:"–")+", "+opp+" "+(ot?ot[2]:"–"));
+const mine=home?t.home:t.away,theirs=o?(home?o.away:o.home):null;
+h+=row(home?"Дома / гостите":"Гости / домакините",c.team+" "+(home?"дома":"като гост")+" "+pc(mine.d,mine.n)+" Х ("+mine.d+" от "+mine.n+")"+(theirs?", "+opp+" "+(home?"като гост":"дома")+" "+pc(theirs.d,theirs.n)+" Х ("+theirs.d+" от "+theirs.n+")":""));
+if(st[7]!=null){h+=row("Честен коефициент по нашата оценка","~"+(1/st[7]).toFixed(2));if(st[5])h+=row("Букмейкър","коеф. "+st[5]+" означава около "+Math.round(100/st[5])+"% с включен маржин"+(1/st[7]<st[5]?", тоест коефициентът е по-висок от честния":", тоест коефициентът е по-нисък от честния"))}}
 if(o){const tot=(t.tot+o.tot)/2;h+=row("Голове на мач при двата отбора (средно)",tot.toFixed(2))+row("Съперникът: Х",pc(o.d,o.n)+" ("+o.d+" от "+o.n+") · 0:0 и 1:1 "+pc(o.z+o.o,o.n))+row("Ниско резултатна двойка",tot<=2.4?"да, по-голям шанс за Х":tot>=3?"не, мачовете им са с много голове":"средно")}
 const hh=t.g.filter(m=>m[2]===opp);h+=hh.length?row("Директни мачове този сезон",hh.map(m=>m[3]+":"+m[4]).join(", ")):row("Директни мачове този сезон","няма в данните");h+="</div>"}
 const ps=team?stPos(team[1],c.team):[0,0];
@@ -269,7 +276,7 @@ async function loadCodes(){try{const r=await fetch("data/codes.json?"+Date.now()
 async function checkAct(){if(!await loadCodes())return;let c=null;try{c=localStorage.getItem("act")}catch(e){}if(c){OK=CODES.includes(await sha(c));if(!OK)try{localStorage.removeItem("act")}catch(e){}}else OK=false;go()}
 async function activate(){const v=$("ac").value;if(nc(v).length<8){$("ae").textContent="Въведи кода.";return}if(!CODES&&!await loadCodes()){$("ae").textContent="Няма връзка. Опитай пак.";return}if(CODES.includes(await sha(v))){try{localStorage.setItem("act",nc(v))}catch(e){}OK=true;go()}else $("ae").textContent="Невалиден код."}
 function gate(){$("nav").innerHTML="";$("v").innerHTML=`<div class="sum" style="display:block"><b>Въведи код за активация</b><div class="d" style="margin:6px 0">Кодът е от този, който ти е пратил линка.</div><input id="ac" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><div id="ae" class="warn"></div><button class="btn" style="margin-top:8px" onclick="activate()">Активирай</button></div>`;$("sub").textContent=""}
-function go(){if(!OK){gate();return}try{localStorage.setItem("tab",tab)}catch(e){}
+function go(){if(!OK){gate();return}if(tab==="tbl")tab="det";try{localStorage.setItem("tab",tab)}catch(e){}
 $("nav").innerHTML=TABS.map(t=>`<button class="${t[0]===tab?"on":""}" onclick="tab='${t[0]}';go();scrollTo(0,0)">${t[1]}</button>`).join("");
 $("v").innerHTML=V[tab==="brk"?"brk":tab]();$("sub").textContent="Данни от "+D.meta.upd}
 if(D.bets.length)seedLog();checkAct();go();
