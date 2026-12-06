@@ -63,6 +63,7 @@ def main(now=None):
     fin = [m for m in raw if m["status"] == "FINISHED" and m.get("hg") is not None and m.get("ag") is not None]
     fin.sort(key=lambda m: m["date"], reverse=True)
     recent = [[datetime.fromisoformat(m["date"].replace("Z", "+00:00")).astimezone(TZ).strftime("%Y-%m-%dT%H:%M"), m["league"], m["home"], m["away"], m["hg"], m["ag"]] for m in fin[:50]]
+    recent_x = [[datetime.fromisoformat(m["date"].replace("Z", "+00:00")).astimezone(TZ).strftime("%Y-%m-%dT%H:%M"), m["league"], m["home"], m["away"], m["hg"], m["ag"]] for m in [q for q in fin if q["hg"] == q["ag"]][:50]]
     games = {}
     for m in sorted(fin, key=lambda m: m["date"]):
         d = datetime.fromisoformat(m["date"].replace("Z", "+00:00")).astimezone(TZ).strftime("%Y-%m-%d")
@@ -70,7 +71,7 @@ def main(now=None):
         games.setdefault(m["away"], []).append([d, 0, m["home"], m["ag"], m["hg"]])
     games = {t: g[-50:][::-1] for t, g in games.items()}
     site = dict(meta=dict(upd=now.astimezone(TZ).strftime("%d.%m.%Y %H:%M"), matches=len(ms), teams=len(T)),
-                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, games=games)
+                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games)
     (DATA / "site.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
     print("site.json:", len(stat), "отбора,", len(broken), "счупени серии")
 

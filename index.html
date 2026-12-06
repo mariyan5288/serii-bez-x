@@ -134,7 +134,7 @@ else{const q=seenGet()||{},l0=((D.last5||{})[k?k[0]:t]||[])[0];if(l0){q[k?k[0]:t
 function setProfit(v){PROFIT=Math.max(0,+v||0);save();go()}
 function setMult(v){MULT=+v||1.8;D.bets.forEach(x=>{if(x[8]==="Загубен")x[11]=nextStake(x)});save();go()}
 if(!TABS.some(t=>t[0]===tab))tab="stat";
-const S={stat:{lg:"",min:10},bets:{st:""},teams:{lg:"Bundesliga",min:5},brk:{lg:"",min:8},cand:{lg:"",min:6},calc:{a:1,o:3.5,n:12},lig:{min:30},tbl:{lg:"Premier League"},mch:{sort:"n"},rec:{team:""},need:{team:"",n:10},prg:{tot:0,last:0,o:3.3,m:0,pf:null,n:10,pn:5}};
+const S={stat:{lg:"",min:10},bets:{st:""},teams:{lg:"Bundesliga",min:5},brk:{lg:"",min:8},cand:{lg:"",min:6},calc:{a:1,o:3.5,n:12},lig:{min:30},tbl:{lg:"Premier League"},mch:{sort:"n"},rec:{team:"",x:true},need:{team:"",n:10},prg:{tot:0,last:0,o:3.3,m:0,pf:null,n:10,pn:5}};
 const $=id=>document.getElementById(id);
 const eur=n=>n==null?"–":Number(n).toFixed(2).replace(".",",")+" €";
 const dt=s=>{if(!s)return "няма мач";const a=s.split("T"),p=a[0].split("-");return p[2]+"."+p[1]+(a[1]&&a[1]!=="00:00"?" "+a[1]:"")};
@@ -206,11 +206,11 @@ o+=`<div class="r">${badge(m[2])}<div class="m"><div class="t">${x[0]} ${stTag(x
 if(none.length)o+=`<div class="d" style="margin:14px 0 4px"><b>Още без обявен мач</b></div>`+none.map(x=>`<div class="r"><div class="m"><div class="t">${x[0]} ${stTag(x[8])}</div><div class="d">${x[1]} · още няма обявен мач</div></div></div>`).join("");
 return o},
 rec(){const c=S.rec,G=D.games||{},own=D.bets.map(x=>x[0]).filter(n=>G[n]);
-const pick=`<div class="f"><label>Отбор<input data-sg="1" autocomplete="off" placeholder="напиши отбор" value="${(c.team||"").replace(/"/g,"&quot;")}" onchange="recSet(this.value)"></label>${own.length?`<label>Моите отбори<select onchange="recSet(this.value)"><option value="">Избери</option>${own.map(n=>`<option${n===c.team?" selected":""}>${n}</option>`).join("")}</select></label>`:""}</div>`;
-if(c.team&&G[c.team]){const g=G[c.team],x=g.filter(m=>m[3]===m[4]).length,w=g.filter(m=>m[3]>m[4]).length;let st=0;for(const m of g){if(m[3]===m[4])break;st++}
-return pick+`<div style="margin-bottom:8px"><button class="btn s" onclick="recSet('')">Покажи всички отбори</button></div><div class="sum"><div><b>${g.length}</b><span>изиграни мача</span></div><div><b>${x}</b><span>Х (${Math.round(x/g.length*100)}%)</span></div><div><b>${st}</b><span>поредни без Х</span></div></div><div class="d" style="margin-bottom:8px">${c.team}: ${w} победи, ${x} равенства, ${g.length-w-x} загуби. Показват се до 50 мача, но данните са само от сегашния сезон, затова може да са по-малко.</div>`+g.map(m=>{const e=m[3]===m[4];return `<div class="r"><div class="m"><div class="t">${m[1]?"Дома":"Гости"} срещу ${m[2]} <b class="${e?"x":""}">${m[3]}:${m[4]}</b>${e?" <span class='tag g'>Х</span>":""}</div><div class="d">${m[0].split("-").reverse().join(".")} · ${m[3]>m[4]?"победа":m[3]<m[4]?"загуба":"равенство"}</div></div></div>`}).join("")}
+const pick=`<div class="f"><label>Показвай<select onchange="S.rec.x=this.value==='x';go()"><option value="x"${c.x?" selected":""}>Само Х (равенства)</option><option value="a"${c.x?"":" selected"}>Всички мачове</option></select></label><label>Отбор<input data-sg="1" autocomplete="off" placeholder="напиши отбор" value="${(c.team||"").replace(/"/g,"&quot;")}" onchange="recSet(this.value)"></label>${own.length?`<label>Моите отбори<select onchange="recSet(this.value)"><option value="">Избери</option>${own.map(n=>`<option${n===c.team?" selected":""}>${n}</option>`).join("")}</select></label>`:""}</div>`;
+if(c.team&&G[c.team]){const g0=G[c.team],g=g0,gl=c.x?g0.filter(m=>m[3]===m[4]):g0,x=g.filter(m=>m[3]===m[4]).length,w=g.filter(m=>m[3]>m[4]).length;let st=0;for(const m of g){if(m[3]===m[4])break;st++}
+return pick+`<div style="margin-bottom:8px"><button class="btn s" onclick="recSet('')">Покажи всички отбори</button></div><div class="sum"><div><b>${g.length}</b><span>изиграни мача</span></div><div><b>${x}</b><span>Х (${Math.round(x/g.length*100)}%)</span></div><div><b>${st}</b><span>поредни без Х</span></div></div><div class="d" style="margin-bottom:8px">${c.team}: ${w} победи, ${x} равенства, ${g.length-w-x} загуби. Показват се до 50 мача, но данните са само от сегашния сезон, затова може да са по-малко.</div>`+(gl.map(m=>{const e=m[3]===m[4];return `<div class="r"><div class="m"><div class="t">${m[1]?"Дома":"Гости"} срещу ${m[2]} <b class="${e?"x":""}">${m[3]}:${m[4]}</b>${e?" <span class='tag g'>Х</span>":""}</div><div class="d">${m[0].split("-").reverse().join(".")} · ${m[3]>m[4]?"победа":m[3]<m[4]?"загуба":"равенство"}</div></div></div>`}).join("")||empty)}
 if(c.team)return pick+'<div class="empty">Няма такъв отбор. Избери от списъка.</div>';
-const r=D.recent||[];if(!r.length)return empty;let day="",o=pick+`<div class="d" style="margin-bottom:8px">Последните ${r.length} изиграни мача във всички лиги. Избери отбор горе, за да видиш неговите последни мачове. Х са със зелено.</div>`;
+const r=(c.x?D.recent_x:D.recent)||[];if(!r.length)return pick+empty;let day="",o=pick+`<div class="d" style="margin-bottom:8px">${c.x?"Последните "+r.length+" равенства (Х) във всички лиги":"Последните "+r.length+" изиграни мача във всички лиги"}. Избери отбор горе, за да видиш неговите мачове.</div>`;
 r.forEach(m=>{const d=m[0].slice(0,10),x=m[4]===m[5];if(d!==day){day=d;o+=`<div class="d" style="margin:12px 0 4px"><b>${d.split("-").reverse().join(".")}</b></div>`}
 o+=`<div class="r"><div class="m"><div class="t">${m[2]} <b class="${x?"x":""}">${m[4]}:${m[5]}</b> ${m[3]}${x?" <span class='tag g'>Х</span>":""}</div><div class="d">${m[1]} · ${m[0].slice(11)}</div></div></div>`});
 return o},
@@ -241,7 +241,7 @@ function go(){if(!OK){gate();return}try{localStorage.setItem("tab",tab)}catch(e)
 $("nav").innerHTML=TABS.map(t=>`<button class="${t[0]===tab?"on":""}" onclick="tab='${t[0]}';go();scrollTo(0,0)">${t[1]}</button>`).join("");
 $("v").innerHTML=V[tab==="brk"?"brk":tab]();$("sub").textContent="Данни от "+D.meta.upd}
 if(D.bets.length)seedLog();checkAct();go();
-fetch("data/site.json?"+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{["stat","teams","broken","last5","meta","leagues","recent","games"].forEach(k=>D[k]=j[k]);go()}).catch(()=>{$("v").innerHTML='<div class="empty">Данните не се заредиха. Опитай пак след малко.</div>'});
+fetch("data/site.json?"+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{["stat","teams","broken","last5","meta","leagues","recent","recent_x","games"].forEach(k=>D[k]=j[k]);go()}).catch(()=>{$("v").innerHTML='<div class="empty">Данните не се заредиха. Опитай пак след малко.</div>'});
 </script>
 </body>
 </html>
