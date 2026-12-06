@@ -70,8 +70,15 @@ def main(now=None):
         games.setdefault(m["home"], []).append([d, 1, m["away"], m["hg"], m["ag"]])
         games.setdefault(m["away"], []).append([d, 0, m["home"], m["ag"], m["hg"]])
     games = {t: g[-50:][::-1] for t, g in games.items()}
+    upc = {}
+    for m in sorted(raw, key=lambda m: m["date"]):
+        if m.get("upcoming") and m["status"] not in ("FINISHED", "NO_RESULT"):
+            d = datetime.fromisoformat(m["date"].replace("Z", "+00:00")).astimezone(TZ).strftime("%Y-%m-%dT%H:%M")
+            upc.setdefault(m["home"], []).append([d, 1, m["away"]])
+            upc.setdefault(m["away"], []).append([d, 0, m["home"]])
+    upc = {t: g[:40] for t, g in upc.items()}
     site = dict(meta=dict(upd=now.astimezone(TZ).strftime("%d.%m.%Y %H:%M"), matches=len(ms), teams=len(T)),
-                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games)
+                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc)
     (DATA / "site.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
     print("site.json:", len(stat), "отбора,", len(broken), "счупени серии")
 
