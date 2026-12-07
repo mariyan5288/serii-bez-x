@@ -37,6 +37,9 @@ jobs:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: python -u updater/fetch.py
+      - name: Серии от последните 3 сезона (рядко)
+        continue-on-error: true
+        run: python -u updater/history.py --if-old
       - name: Изчисляване
         run: python -u updater/build.py
       - name: Известие за нови Х

@@ -76,8 +76,14 @@ def main(now=None):
         games.setdefault(m["home"], []).append([d, 1, m["away"], m["hg"], m["ag"]])
         games.setdefault(m["away"], []).append([d, 0, m["home"], m["ag"], m["hg"]])
     games = {t: g[-50:][::-1] for t, g in games.items()}
+    hist = None
+    try:
+        h = json.loads((DATA / "history.json").read_text(encoding="utf-8"))
+        hist = dict(upd=h["upd"], seasons=h["seasons"], rows=h["rows"]) if h.get("rows") else None
+    except Exception:
+        pass
     site = dict(meta=dict(upd=now.astimezone(TZ).strftime("%d.%m.%Y %H:%M"), matches=len(ms), teams=len(T)),
-                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc)
+                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc, hist=hist)
     (DATA / "site.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
     print("site.json:", len(stat), "отбора,", len(broken), "счупени серии")
 
