@@ -18,7 +18,7 @@ except Exception:
 new = json.load(open("data/site.json", encoding="utf-8"))
 seen = {tuple(x[:2]) for x in old.get("broken", [])}
 own = {t.strip().lower() for t in os.environ.get("NTFY_TEAMS", "").split("|") if t.strip()}
-fresh = [x for x in new.get("broken", []) if tuple(x[:2]) not in seen and ((x[1].lower() in own) if own else x[3] >= MIN)]
+fresh = [x for x in new.get("broken", []) if tuple(x[:2]) not in seen and (x[3] >= MIN or x[1].lower() in own)]
 fresh.sort(key=lambda x: -x[3])
 print("нови счупени серии:", len(fresh))
 if not fresh:
@@ -26,6 +26,6 @@ if not fresh:
 body = "\n".join(("★ " if x[1].lower() in own else "") + f"{x[1]} ({x[2]}): Х след {x[3]} мача" for x in fresh[:15])
 prio = "high" if any(x[1].lower() in own for x in fresh) else "default"
 req = urllib.request.Request("https://ntfy.sh/" + topic, data=body.encode("utf-8"),
-                             headers={"Title": "Счупена серия (твой отбор)" if own else "Draw streaks broken", "Priority": prio})
+                             headers={"Title": "Draw streaks broken", "Priority": prio})
 urllib.request.urlopen(req, timeout=20).read()
 print("известието е изпратено")
