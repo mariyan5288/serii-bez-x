@@ -257,7 +257,19 @@ const r=(c.x?D.recent_x:D.recent)||[];if(!r.length)return pick+empty;let day="",
 r.forEach(m=>{const d=m[0].slice(0,10),x=m[4]===m[5];if(d!==day){day=d;o+=`<div class="d" style="margin:12px 0 4px"><b>${d.split("-").reverse().join(".")}</b></div>`}
 o+=`<div class="r"><div class="m"><div class="t">${m[2]} <b class="${x?"x":""}">${m[4]}:${m[5]}</b> ${m[3]}${x?" <span class='tag g'>Х</span>":""}</div><div class="d">${m[1]} · ${m[0].slice(11)}</div><div class="d">Мачове без Х преди това: ${m[2]} <b>${sBefore(m[2],m[0].slice(0,10),m[3])??"–"}</b>, ${m[3]} <b>${sBefore(m[3],m[0].slice(0,10),m[2])??"–"}</b> · сега: ${sNow(m[2])} / ${sNow(m[3])}</div></div></div>`});
 return o},
-need(){const c=S.need,M=c.m||MULT,N=Math.min(30,Math.max(1,Math.round(c.n)||10)),own=D.bets.filter(x=>x[8]!=="Спечелен");
+need(){const c=S.need,M=c.m||MULT,N=Math.min(30,Math.max(1,Math.round(c.n)||10)),own=D.bets.filter(x=>x[8]!=="Спечелен"),base=V.need0();
+if(!own.length)return base;
+const PF=Math.max(0,+c.pf||0),PPp=Math.max(0,+c.pp||0),PP=PPp/100,oo=x=>c.o>1?c.o:(x[4]||3),capAll=own.reduce((a,x)=>a+x[7],0),sel=c.team&&own.some(x=>x[0]===c.team)?c.team:"";
+const plan=(x,m)=>{let st=r2(x[3]*M),t=x[7],rows=[];for(let k=1;k<=N;k++){const o=oo(x);if(m==="p"){const b=c.pm==="a"?capAll+(t-x[7]):t,d=o-1-PP;st=d>0.01?Math.ceil((t+PP*b)/d*100)/100:0}else if(m==="e"){st=Math.ceil((t+PF)/(o-1)*100)/100}else if(k>1)st=r2(st*M);t=r2(t+st);rows.push([st,t,st*o-t])}return rows};
+const xs=sel?own.filter(x=>x[0]===sel):own,okP=PP>0&&xs.every(x=>oo(x)-1-PP>0.01),modes=[["m",true,"Множител ×"+M],["e",PF>0,"Цел "+eur(PF)],["p",okP,"Цел "+PPp+"% нето"]];
+const pl=modes.map(m=>m[1]?xs.map(x=>plan(x,m[0])):null),sg=n=>(n>0?"+":"")+eur(n);
+let rows="";for(let k=0;k<N;k++){let r=`<td style="text-align:left;padding:6px 3px"><b>${k+1}</b></td>`;
+pl.forEach(P=>{if(!P){r+="<td>–</td>";return}const st=P.reduce((a,q)=>a+q[k][0],0),t=P.reduce((a,q)=>a+q[k][1],0),net=P.reduce((a,q)=>a+q[k][2],0);
+r+=`<td style="padding:6px 3px;border-left:1px solid var(--line)"><b>${eur(st)}</b><div class="d">общо ${eur(t)}</div><div class="d" style="color:var(--${net>=-0.005?"acc":"red"})">${sg(net)} · ${pctc(net,t)}</div></td>`});
+rows+=`<tr style="border-top:1px solid var(--line);text-align:right">${r}</tr>`}
+const tot=pl.map(P=>P?eur(P.reduce((a,q)=>a+q[N-1][1],0)):"–");
+return base+`<div class="d" style="margin:18px 0 6px"><b>Всички варианти един до друг (${sel||"всички мои отбори"}, ${N} мача)</b></div><div class="d" style="margin-bottom:6px">Трите начина на сметка за същите отбори. „Общо“ е всичко заложено до този мач, под него е нетната печалба при Х на този мач.${PF>0?"":" Цел в евро е 0, колоната е празна."}${PP>0?(okP?"":" Процентът е твърде голям за някой коефициент."):" Цел в % е 0, колоната е празна."}</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:430px"><thead><tr style="color:var(--mut);text-align:right"><th style="text-align:left">Мач</th>${modes.map(m=>`<th>${m[2]}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div><div class="sum" style="display:block;margin-top:10px"><b>Общо след ${N} мача</b>${modes.map((m,i)=>`<div class="d">${m[2]}: <b>${tot[i]}</b></div>`).join("")}</div>`},
+need0(){const c=S.need,M=c.m||MULT,N=Math.min(30,Math.max(1,Math.round(c.n)||10)),own=D.bets.filter(x=>x[8]!=="Спечелен");
 if(!own.length)return '<div class="empty">Още нямаш отбори в залозите.</div>';
 const PF=Math.max(0,+c.pf||0),PP=Math.max(0,(+c.pp||0)/100),oo=x=>c.o>1?c.o:(x[4]||3),capAll=own.reduce((a,x)=>a+x[7],0),bad=PP>0&&own.some(x=>oo(x)-1-PP<=0.01),
 plan=x=>{let st=r2(x[3]*M),t=x[7],rows=[];for(let k=1;k<=N;k++){if(PP>0){const base=c.pm==="a"?capAll+(t-x[7]):t,d=oo(x)-1-PP;st=d>0.01?Math.ceil((t+PP*base)/d*100)/100:0}else if(PF>0){st=Math.ceil((t+PF)/(oo(x)-1)*100)/100}else if(k>1)st=r2(st*M);t=r2(t+st);rows.push([st,t])}return rows},
