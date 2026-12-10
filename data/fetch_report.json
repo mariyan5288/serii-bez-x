@@ -1,5 +1,5 @@
 {
- "_време": "2026-12-10T04:44:52Z",
+ "_време": "2026-12-10T04:56:35Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
@@ -73,14 +73,14 @@
   "Championship: Queens Park Rangers - Wolverhampton Wanderers",
   "Championship: Birmingham City - Watford",
   "Championship: West Ham United - Middlesbrough",
+  "Championship: Derby County - Bristol City",
+  "Championship: Lincoln City - Stoke City",
+  "Championship: Preston North End - Portsmouth",
+  "Championship: Southampton - Burnley",
   "La Liga: Alavés - Espanyol",
   "La Liga: Real Racing Club de Santander - Deportivo La Coruña",
   "La Liga: Rayo Vallecano - Levante",
   "La Liga: Villarreal - Real Sociedad",
-  "La Liga: Barcelona - Celta Vigo",
-  "La Liga: CA Osasuna - Elche CF",
-  "La Liga: Athletic Bilbao - Real Madrid",
-  "La Liga: Getafe - Valencia",
-  "La Liga: Atlético Madrid - Real Betis"
+  "La Liga: Barcelona - Celta Vigo"
  ]
 }
