@@ -173,7 +173,7 @@ function setSt(i,s){const x=D.bets[i],was=x[8];if(s==="Спечелен"&&was!==
 function statBet(n){const m=D.stat.find(z=>z[0]===n),x=D.bets.find(z=>z[0]===n),a0=x?(x[11]||(x[8]==="Загубен"?nextStake(x):"")):"";
 dlg("Залог на "+n,`<label>Коефициент Х<input id="d1" type="number" step="0.01" inputmode="decimal" value="${(m&&m[5])||(x&&x[4])||""}"></label><label>Сума за залог (€)<input id="d2" type="number" step="0.01" inputmode="decimal" value="${a0||""}"></label>${x?`<div class="d">Вече имаш този отбор: заложено ${eur(x[7])}.</div>`:""}`,()=>{const o=+$("d1").value,a=+$("d2").value;if(!(o>1))return "Въведи коефициент над 1.";if(!(a>0))return "Въведи сума.";placeBet(n,a,o);tab="bets";go();scrollTo(0,0)},"Заложи")}
 function betVar(){const own=D.bets.filter(x=>x[8]!=="Спечелен");if(!own.length)return "";
-const c=S.bets,PF=PROFIT,PPp=c.pp!=null?c.pp:10,PP=PPp/100,N=Math.min(30,Math.max(1,Math.round(c.vn)||10)),M=MULT,oo=x=>+x[4]>1?+x[4]:3.3,sg=v=>(v>0?"+":"")+eur(v),sel=c.vt&&own.some(x=>x[0]===c.vt)?c.vt:"";
+const c=S.bets,PF=PROFIT,PPp=c.pp!=null?c.pp:10,PP=PPp/100,N=Math.min(30,Math.max(1,Math.round(c.vn)||10)),M=MULT,oo=x=>+x[4]>1?+x[4]:3.2,sg=v=>(v>0?"+":"")+eur(v),sel=c.vt&&own.some(x=>x[0]===c.vt)?c.vt:"";
 const nx=(x,m,T,last)=>{const o=oo(x);return m==="m"?r2(last*M):m==="e"?Math.ceil((T+PF)/(o-1)*100)/100:(o-1-PP>0.01?Math.ceil(T*(1+PP)/(o-1-PP)*100)/100:0)};
 const modes=[["m","Множител ×"+M,true],["e","Цел "+eur(PF),PF>0],["p","Цел "+PPp+"% нето",PP>0]];
 const cell=(x,st,T)=>{const t=r2(T+st),net=st*oo(x)-t;return `<td style="padding:6px 3px;border-left:1px solid var(--line)"><b>${eur(st)}</b><div class="d">общо ${eur(t)}</div><div class="d" style="color:var(--${net>=-0.005?"acc":"red"})">${sg(net)}</div></td>`};
@@ -201,7 +201,7 @@ else{const q=seenGet()||{},l0=((D.last5||{})[k?k[0]:t]||[])[0];if(l0){q[k?k[0]:t
 function setProfit(v){PROFIT=Math.max(0,+v||0);save();go()}
 function setMult(v){MULT=+v||1.8;D.bets.forEach(x=>{if(x[8]==="Загубен")x[11]=nextStake(x)});save();go()}
 if(!TABS.some(t=>t[0]===tab))tab="stat";
-const S={stat:{lg:"",min:10},bets:{st:""},teams:{lg:"Bundesliga",min:5},brk:{lg:"",min:0},cand:{lg:"",min:6},calc:{a:1,o:3.5,n:12,mode:"m",pf:10,pp:10},lig:{min:30},tbl:{lg:"Premier League"},mch:{sort:"n"},rec:{team:"",x:true},need:{team:"",n:10,pf:0,o:0,pp:0,pm:"t"},top:{lg:"",min:8,by:"pct"},cap:{c:500,n:10,o:0,m:0,pp:10,pf:0,team:""},rek:{lg:"",min:0},det:{team:"",min:8,lg:"Premier League"},prg:{pp:10,tot:0,last:0,o:3.3,m:0,pf:null,n:10,pn:5}};
+const S={stat:{lg:"",min:10},bets:{st:""},teams:{lg:"Bundesliga",min:5},brk:{lg:"",min:0},cand:{lg:"",min:6},calc:{a:1,o:3.2,n:12,mode:"m",pf:10,pp:10},lig:{min:30},tbl:{lg:"Premier League"},mch:{sort:"n"},rec:{team:"",x:true},need:{team:"",n:10,pf:0,o:0,pp:0,pm:"t"},top:{lg:"",min:8,by:"pct"},cap:{c:500,n:10,o:0,m:0,pp:10,pf:0,team:""},rek:{lg:"",min:0},det:{team:"",min:8,lg:"Premier League"},prg:{pp:10,tot:0,last:0,o:3.2,m:0,pf:null,n:10,pn:5}};
 const $=id=>document.getElementById(id);
 const eur=n=>n==null?"–":Number(n).toFixed(2).replace(".",",")+" €";
 const dt=s=>{if(!s)return "няма мач";const a=s.split("T"),p=a[0].split("-");return p[2]+"."+p[1]+(a[1]&&a[1]!=="00:00"?" "+a[1]:"")};
@@ -285,7 +285,7 @@ o+=`<div class="r"><div class="m"><div class="t">${m[2]} <b class="${x?"x":""}">
 return o},
 need(){const c=S.need,M=c.m||MULT,N=Math.min(30,Math.max(1,Math.round(c.n)||10)),own=D.bets.filter(x=>x[8]!=="Спечелен"),base=V.need0();
 if(!own.length)return base;
-const PF=(+c.pf>0?+c.pf:10),PPp=(+c.pp>0?+c.pp:10),dfl=(!(+c.pf>0)?" Цел в евро е 0 в полето горе, затова тук е взета 10 €.":"")+(!(+c.pp>0)?" Цел в % е 0 в полето горе, затова тук е взета 10%.":""),PP=PPp/100,oo=x=>c.o>1?c.o:(x[4]||3),capAll=own.reduce((a,x)=>a+x[7],0),sel=c.team&&own.some(x=>x[0]===c.team)?c.team:"";
+const PF=(+c.pf>0?+c.pf:10),PPp=(+c.pp>0?+c.pp:10),dfl=(!(+c.pf>0)?" Цел в евро е 0 в полето горе, затова тук е взета 10 €.":"")+(!(+c.pp>0)?" Цел в % е 0 в полето горе, затова тук е взета 10%.":""),PP=PPp/100,oo=x=>c.o>1?c.o:(x[4]||3.2),capAll=own.reduce((a,x)=>a+x[7],0),sel=c.team&&own.some(x=>x[0]===c.team)?c.team:"";
 const plan=(x,m)=>{let st=r2(x[3]*M),t=x[7],rows=[];for(let k=1;k<=N;k++){const o=oo(x);if(m==="p"){const b=c.pm==="a"?capAll+(t-x[7]):t,d=o-1-PP;st=d>0.01?Math.ceil((t+PP*b)/d*100)/100:0}else if(m==="e"){st=Math.ceil((t+PF)/(o-1)*100)/100}else if(k>1)st=r2(st*M);t=r2(t+st);rows.push([st,t,st*o-t])}return rows};
 const xs=sel?own.filter(x=>x[0]===sel):own,okP=PP>0&&xs.every(x=>oo(x)-1-PP>0.01),modes=[["m",true,"Множител ×"+M],["e",PF>0,"Цел "+eur(PF)],["p",okP,"Цел "+PPp+"% нето"]];
 const pl=modes.map(m=>m[1]?xs.map(x=>plan(x,m[0])):null),sg=n=>(n>0?"+":"")+eur(n);
@@ -297,7 +297,7 @@ const tot=pl.map(P=>P?eur(P.reduce((a,q)=>a+q[N-1][1],0)):"–");
 return base+`<div class="d" style="margin:18px 0 6px"><b>Всички варианти един до друг (${sel||"всички мои отбори"}, ${N} мача)</b></div><div class="d" style="margin-bottom:6px">Трите начина на сметка за същите отбори. „Общо“ е всичко заложено до този мач, под него е нетната печалба при Х на този мач.${dfl}${okP?"":" Процентът е твърде голям за някой коефициент."}</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:430px"><thead><tr style="color:var(--mut);text-align:right"><th style="text-align:left">Мач</th>${modes.map(m=>`<th>${m[2]}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div><div class="sum" style="display:block;margin-top:10px"><b>Общо след ${N} мача</b>${modes.map((m,i)=>`<div class="d">${m[2]}: <b>${tot[i]}</b></div>`).join("")}</div>`},
 need0(){const c=S.need,M=c.m||MULT,N=Math.min(30,Math.max(1,Math.round(c.n)||10)),own=D.bets.filter(x=>x[8]!=="Спечелен");
 if(!own.length)return '<div class="empty">Още нямаш отбори в залозите.</div>';
-const PF=Math.max(0,+c.pf||0),PP=Math.max(0,(+c.pp||0)/100),oo=x=>c.o>1?c.o:(x[4]||3),capAll=own.reduce((a,x)=>a+x[7],0),bad=PP>0&&own.some(x=>oo(x)-1-PP<=0.01),
+const PF=Math.max(0,+c.pf||0),PP=Math.max(0,(+c.pp||0)/100),oo=x=>c.o>1?c.o:(x[4]||3.2),capAll=own.reduce((a,x)=>a+x[7],0),bad=PP>0&&own.some(x=>oo(x)-1-PP<=0.01),
 plan=x=>{let st=r2(x[3]*M),t=x[7],rows=[];for(let k=1;k<=N;k++){if(PP>0){const base=c.pm==="a"?capAll+(t-x[7]):t,d=oo(x)-1-PP;st=d>0.01?Math.ceil((t+PP*base)/d*100)/100:0}else if(PF>0){st=Math.ceil((t+PF)/(oo(x)-1)*100)/100}else if(k>1)st=r2(st*M);t=r2(t+st);rows.push([st,t])}return rows},
 cap=(x,r)=>c.pm==="a"?capAll+(r[1]-x[7]):r[1];
 const P=own.map(x=>[x,plan(x)]),sel=c.team&&own.some(x=>x[0]===c.team)?c.team:"";
@@ -322,7 +322,7 @@ const lgs=uniq(H.rows.map(x=>x[1]));
 const r=H.rows.filter(x=>!c.lg||x[1]===c.lg).slice(0,100),d=s=>s?s.split("-").reverse().join("."):"";
 return `<div class="d" style="margin-bottom:8px">Най-дълги серии поред мачове без Х (равенство) за последните 3 завършени сезона (${H.seasons.join(", ")}). Серията е най-дългата поредица от мачове без равенство, смятана през всичките 3 сезона.</div><div class="f"><label>Лига<select onchange="S.rek.lg=this.value;go()">${opts(lgs,c.lg,true)}</select></label></div>`+
 r.map((x,k)=>`<div class="r" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">${k+1}. ${x[0]}</span><b class="x">${x[2]}</b></div><div class="d">${x[1]} · от ${d(x[3])} до ${d(x[4])}</div></div>`).join("")||empty},
-cap(){const c=S.cap,own=D.bets.filter(x=>x[8]!=="Спечелен"),tb=c.team?own.find(x=>x[0]===c.team):null,T0=tb?tb[7]||0:0,C=Math.max(1,+c.c||1),N=Math.min(30,Math.max(1,Math.round(c.n)||10)),o=+c.o>1?+c.o:(tb&&tb[4]>1?tb[4]:3.5),M=+c.m>1?+c.m:MULT,PPp=+c.pp>0?+c.pp:10,PP=PPp/100,fl=v=>Math.floor(v*100)/100,sg=v=>(v>0?"+":"")+eur(v),R=C-T0;
+cap(){const c=S.cap,own=D.bets.filter(x=>x[8]!=="Спечелен"),tb=c.team?own.find(x=>x[0]===c.team):null,T0=tb?tb[7]||0:0,C=Math.max(1,+c.c||1),N=Math.min(30,Math.max(1,Math.round(c.n)||10)),o=+c.o>1?+c.o:(tb&&tb[4]>1?tb[4]:3.2),M=+c.m>1?+c.m:MULT,PPp=+c.pp>0?+c.pp:10,PP=PPp/100,fl=v=>Math.floor(v*100)/100,sg=v=>(v>0?"+":"")+eur(v),R=C-T0;
 const sim=f=>{let T=T0,st=0,rows=[];for(let k=1;k<=N;k++){st=f(k,T,st);T=r2(T+st);rows.push([st,T,st*o-T])}return rows};
 const okR=R>0,aM=okR?fl(R*(M-1)/(Math.pow(M,N)-1)):0,mm=okR?sim((k,T,st)=>k===1?aM:r2(st*M)):null;
 let g=0;{let T=0;for(let k=1;k<=N;k++){T=(o*T+1)/(o-1)}g=T}
