@@ -1,10 +1,10 @@
 {
- "_време": "2026-12-11T10:50:59Z",
+ "_време": "2026-12-11T11:34:37Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
- "Bundesliga": "ОК: 306 мача (football-data.org)",
- "Serie A": "ОК: 380 мача (football-data.org)",
+ "Bundesliga": "ГРЕШКА: https://api.football-data.org/v4/competitions/BL1/matches: HTTP Error 429: Too Many Requests",
+ "Serie A": "ГРЕШКА: https://api.football-data.org/v4/competitions/SA/matches: HTTP Error 429: Too Many Requests",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 305 мача (football-data.org)",
  "Primeira Liga": "ОК: 306 мача (football-data.org)",
