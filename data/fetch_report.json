@@ -1,5 +1,5 @@
 {
- "_време": "2026-12-12T04:41:00Z",
+ "_време": "2026-12-12T07:44:58Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
@@ -38,7 +38,7 @@
  "Romania Liga 1": "ОК: 144 мача, 7 предстоящи",
  "Russia Premier League": "ОК: 16 мача, 0 предстоящи",
  "Sweden Allsvenskan": "ОК: 240 мача, 0 предстоящи",
- "Switzerland Super League": "ОК: 96 мача, 6 предстоящи",
+ "Switzerland Super League": "ГРЕШКА: https://www.football-data.co.uk/new/SWZ.csv: The read operation timed out",
  "USA MLS": "ОК: 535 мача, 2 предстоящи",
  "odds": "от кеш: 147 мача",
  "несвързани_коефициенти": [
