@@ -54,6 +54,22 @@ def main(now=None):
         for date, gf, ga, home, opp in reversed(d["last5"]):
             l5.append(f'{local(date).strftime("%d.%m")} {"Д" if home else "Г"} {opp} {gf}:{ga}' + (" [Х]" if gf == ga else ""))
         last5[t] = l5
+    # запис на потенциала преди всеки мач (за да се вижда след като мачът е изигран)
+    try:
+        ph = json.loads((DATA / "pot_hist.json").read_text(encoding="utf-8"))
+    except Exception:
+        ph = {}
+    for t, d in T.items():
+        nu = next((u for u in sorted(d["upcoming"], key=lambda u: u[0]) if u[0] > now_d), None)
+        if nu and upc.get(t):
+            k = local(nu[0]).strftime("%Y-%m-%dT%H:%M")
+            e = next((x for x in upc[t] if x[0] == k), None)
+            if e and e[3] is not None:
+                h = ph.setdefault(t, {})
+                h[k] = [e[2], e[1], e[3]]
+                for old in sorted(h)[:-3]:
+                    del h[old]
+    (DATA / "pot_hist.json").write_text(json.dumps(ph, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     broken = [[local(date).strftime("%Y-%m-%dT00:00"), t, lg, n] for date, t, lg, n in calc.broken_streaks(ms, 5)][:500]
     lg = {}
     for m in raw:
@@ -83,7 +99,7 @@ def main(now=None):
     except Exception:
         pass
     site = dict(meta=dict(upd=now.astimezone(TZ).strftime("%d.%m.%Y %H:%M"), matches=len(ms), teams=len(T)),
-                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc, hist=hist)
+                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc, hist=hist, ph=ph)
     (DATA / "site.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
     print("site.json:", len(stat), "отбора,", len(broken), "счупени серии")
 
